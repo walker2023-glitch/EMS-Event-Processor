@@ -74,3 +74,13 @@ jobs:
       - run: npm ci
       - run: npm run check:neon
       - run: python -m scripts.check_frontend_reference
+      - run: npm run build
+      - run: npm run check:frontend
+      - run: npm run test:frontend:unit
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EMS-Employee-Frontend-Review
+          path: work/frontend-review/

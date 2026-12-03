@@ -20,3 +20,8 @@ work/
 .neon
 .neon/
 node_modules/
+
+# Generated from the approved frontend template and browser-test output
+frontend/index.html
+playwright-report/
+test-results/

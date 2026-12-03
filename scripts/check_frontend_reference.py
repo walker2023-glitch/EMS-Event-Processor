@@ -40,10 +40,7 @@ def main():
         PlanningPatch.model_json_schema()["properties"]["planning_status"]["anyOf"][0]["enum"]
     )
     assert statuses == expected
-    print(
-        "Prototype JavaScript syntax and four planning statuses verified; "
-        "no frontend build script exists."
-    )
+    print("Reference prototype JavaScript syntax and four planning statuses verified.")
 
 
 if __name__ == "__main__":
