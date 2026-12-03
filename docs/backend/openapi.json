@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "EMS Event Planner Backend",
-    "description": "Invite-only shared-workspace API. JWT authentication uses Supabase Auth. Admin approval commits imports atomically. Desktop behavior is independent.",
+    "description": "Invite-only shared-workspace API. JWT authentication uses the configured identity provider. Admin approval commits imports atomically. Desktop behavior is independent.",
     "version": "0.1.0"
   },
   "paths": {
@@ -3523,6 +3523,12 @@
           },
           "planning_status": {
             "type": "string",
+            "enum": [
+              "Not reviewed",
+              "Needs discussion",
+              "Ready to plan",
+              "Confirmed"
+            ],
             "title": "Planning Status"
           },
           "planning_notes": {
@@ -3764,6 +3770,28 @@
       },
       "InvitationView": {
         "properties": {
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "accept_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accept Url"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -3972,6 +4000,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           }
         },
         "type": "object",
@@ -3988,12 +4021,18 @@
           "resolved",
           "resolved_by",
           "resolved_at",
-          "created_at"
+          "created_at",
+          "updated_at"
         ],
         "title": "IssueView"
       },
       "Page_CalendarView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/CalendarView"
@@ -4025,6 +4064,11 @@
       },
       "Page_EventView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/EventView"
@@ -4056,6 +4100,11 @@
       },
       "Page_ExportView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ExportView"
@@ -4087,6 +4136,11 @@
       },
       "Page_ImportView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ImportView"
@@ -4118,6 +4172,11 @@
       },
       "Page_IssueView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/IssueView"
@@ -4149,6 +4208,11 @@
       },
       "Page_ProfileView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ProfileView"
@@ -4180,6 +4244,11 @@
       },
       "Page_ResourceView_": {
         "properties": {
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ResourceView"
@@ -4217,10 +4286,9 @@
                 "type": "string",
                 "enum": [
                   "Not reviewed",
-                  "In progress",
-                  "Ready",
-                  "Complete",
-                  "On hold"
+                  "Needs discussion",
+                  "Ready to plan",
+                  "Confirmed"
                 ]
               },
               {

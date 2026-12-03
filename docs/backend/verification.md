@@ -1,63 +1,93 @@
 # Backend verification record
 
-The baseline was main commit `8e5b7d6`. Before implementation, all 106 desktop and
-processor tests passed with a real Tk display. No file under
-`src/ems_event_processor` was changed. The original parser, Excel resource totals,
-issues workbook, source protection, desktop UI/themes/scaling and Windows
-PyInstaller specification remain intact. The packaged Windows smoke script now
-opens Explorer after its keyboard/dialog checks, avoiding a foreground-focus race
-observed in earlier PR CI runs; application behavior is unchanged.
+## Neon migration — December 3, 2026
 
-## Local results
+Verified locally on `codex/ems-neon-migration`, Python 3.12, PostgreSQL 17.
+The original `src/ems_event_processor` tree, workbook formats, desktop UI and
+Windows packaging are unchanged. The frontend prototype's Git blob matches
+`896d4df90bc289e326558be17cff15f837165535` from the newer backend branch.
 
-Run with Python 3.12 and PostgreSQL 17 in a disposable container:
+Commands (the local disposable test DSN was supplied in the environment; it is
+intentionally not reproduced here):
 
-- `DISPLAY=:101 EMS_TEST_DATABASE_URL=<local-test-url> .venv/bin/pytest -q`:
-  **148 passed** (106 original tests plus 42 backend cases).
-- `.venv/bin/ruff check .`: passed.
-- `.venv/bin/ruff format --check .`: passed.
-- `.venv/bin/mypy`: passed with strict settings across both source packages.
-- `EMS_TEST_DATABASE_URL=<local-test-url> .venv/bin/python -m scripts.smoke_backend_local`:
-  passed over a real localhost HTTP server. Fictional invited admin accepted,
-  both `.xls` and `.xlsx` uploaded, previews reviewed, imports approved, records
-  and calendar created, planning updated, and four XLSX files downloaded. Final
-  counts after the two imports: 3 events, 5 current resource requests, 3 calendar
-  items. Source hashes and modification times remained unchanged.
-- The optional fictional seed was tested with its guard both disabled and enabled.
+| Command | Result |
+| --- | --- |
+| `DISPLAY=:103 .venv/bin/pytest -q` | 184 passed, no skips; 106 original and 78 backend cases. |
+| `.venv/bin/ruff check .` | Passed. |
+| `.venv/bin/ruff format --check .` | Passed. |
+| `.venv/bin/mypy` | Passed, 20 source files with strict settings. |
+| `npm run check:neon` | Passed; infrastructure configuration only. |
+| `.venv/bin/python -m scripts.check_frontend_reference` | Passed JS syntax and four status values; no frontend build script exists. |
+| `.venv/bin/python -m scripts.smoke_neon_local` | Passed real localhost API, JWKS and S3 HTTP with real PostgreSQL; identity/S3 are explicitly local emulators. |
+| `.venv/bin/python -m scripts.smoke_backend_local` | Passed retained legacy adapter regression over HTTP/PostgreSQL; simulated Auth/Storage. |
+| `.venv/bin/python -m scripts.export_openapi` | Regenerated the typed public API contract without loading credentials. |
+| `git diff --check` | Passed. |
 
-A dependency emits a Starlette TestClient deprecation warning about httpx; the
-real HTTP smoke test also passes and does not use TestClient. No test is changed
-to suppress a failure or require a production credential.
+The test database URL must be supplied through `EMS_TEST_DATABASE_URL` for these
+results; without it, PostgreSQL scenarios explicitly skip. Linux Tk tests used a
+running Xvfb display. No Windows executable was built on this Linux host. Existing
+Windows CI packaging checks remain configured; current-run Windows results are
+not claimed. The new workflow also runs the Neon HTTP smoke and static checks.
 
-## What the tests exercise
+One upstream Starlette TestClient/httpx deprecation warning remains. Both HTTP
+smokes pass independently of the in-process client; this is not a test failure.
 
-The integration tests apply the actual migration to fresh PostgreSQL databases.
-Requests execute RPCs as an authenticated database role with a fictional user ID.
-They verify API permissions and direct-DB privilege denials, inactive accounts,
-revoked/expired invitations, last-admin protection, private Storage policies,
-source immutability, malformed/oversized/expanded uploads, every workbook sheet,
-resource totals, source-ID and normalized matching, explicit duplicate decisions,
-stale previews, concurrent idempotent approval, rollback after a later candidate
-fails, planning-note/manual-calendar preservation, generated calendar updates,
-manual calendar types, filters, pagination, downloads, expiry and safe errors.
+## What is exercised
 
-This is a documented **local Supabase substitute**, not a claim that hosted
-Supabase was tested. Auth email confirmation and Storage bytes are simulated;
-PostgreSQL, RLS, import transactions, parsing and XLSX generation are real.
-HTTP transport contract tests separately verify user JWT headers, the invitation
-service key boundary, REST/storage paths and safe provider error translation.
+- Shipped Neon schema and checksummed transactional migrations on fresh scratch
+  databases; unchanged reruns; checksum rejection; refusal of hosted default,
+  protected/non-development branches and mismatched direct endpoint hosts.
+- Cryptographically signed Ed25519 JWTs, real JWKS HTTP retrieval, signature,
+  issuer/audience/expiry/issued-at/required-claim validation; managed-user-table
+  checks for verified email/banning; pending membership/invitation activation.
+- Transaction-local restricted runtime role, actual PostgreSQL RLS, direct table
+  write denial even for admins, viewer/editor/admin boundaries, inactive users
+  and final-admin protection.
+- Original import matching, idempotent uploads/approval, duplicate review and skip
+  audit, concurrent approvals, rollback on late failure, stale preview rejection,
+  resource history, planning-note/calendar preservation and event-time changes.
+- Source `.xls` and `.xlsx` hashes and nanosecond modification times unchanged;
+  privately stored source bytes equal the uploaded bytes. Both output workbooks
+  retain original sheets, issue rows and equipment totals 4, 5 and 12.
+- Canonical uploads bucket keys, immutable conditional writes, retry after a
+  partial export failure without replacing prior objects, rejection of different
+  export content, preapproval permissions, authenticated and denied downloads.
+- Persisted event/planning records, timestamps/polling pages, configured-origin
+  CORS, malformed and oversized uploads, bounded expansion and safe errors.
+- Preservation of legacy Complete in `legacy_planning_status` while requiring
+  explicit discussion rather than falsely treating it as event confirmation.
 
-## CI and external checks
+## What is NOT verified
 
-The existing Windows/Ubuntu and Python 3.11/3.12 matrix installs the optional backend
-extras and runs tests, lint, formatting and mypy. Its Windows 3.12 job builds the
-original executable and drives its native dialogs. A dedicated PostgreSQL service
-job runs all backend cases and the real HTTP smoke test. The draft PR records the
-actual run results; a configured workflow alone is not passing evidence.
+No live Neon application credentials or usable management key were available.
+No remote project/branch access, managed Auth login/email/session flow, hosted JWKS
+claims, private Neon Object Storage service, hosted migrations or Vercel runtime
+was tested. Zero hosted resources were created or modified. The actual frontend
+is not connected: its reference HTML contains fixtures and placeholder buttons.
 
-No hosted Supabase URL, Auth admin key, frontend origin/callback, SMTP provider or
-Vercel deployment credentials were configured for this task. Hosted invitation
-emails, actual hosted object storage, Vercel execution and backup/restore remain
-external acceptance checks. Employee-device Windows visual/DPI and EMS-staff
-sample review remain the existing rollout gates. No branch merge is authorized
-by this backend task; the work stays on a separate draft branch/PR.
+The local HTTP smoke uses a fictional signed JWT issuer and minimal
+`neon_auth."user"` table substitute. Moto serves a private S3-compatible HTTP
+endpoint; anonymous object reads return 403. MinIO image pulls were unavailable
+in this environment. These facts establish local adapter behavior, **not hosted
+Neon authentication or Storage compatibility**. Actual frontend login, trusted
+origins, invitation sharing, verification email delivery, refresh/logout,
+representative Vercel limits and backup/restore remain deployment gates.
+
+## Remaining Supabase references
+
+The explicit legacy adapter in `gateway.py`, compatibility settings and selection
+in `config.py`/`app.py`, `supabase/` migrations/config/seed, legacy fixtures/tests,
+`scripts/smoke_backend_local.py`, and the historical `.env.example` remain. The
+Neon migration script/module and documentation mention Supabase to describe
+migration boundaries/history. None is used as a fallback for missing Neon
+configuration. The primary setup/API/deployment instructions now describe Neon.
+The complete local tree can be audited with:
+
+```sh
+rg -n -i supabase src/ems_backend scripts tests/backend docs/backend supabase README.md .env.example
+```
+
+No existing Supabase data was copied or reset; a populated deployment needs a
+reviewed identity mapping, byte-preserving object copy and cutover plan. See
+[setup](setup.md), [migration record](neon-migration.md) and the exact
+[Vercel Preview steps](deployment.md).

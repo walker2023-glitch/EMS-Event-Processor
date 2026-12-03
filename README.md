@@ -95,5 +95,8 @@ The website backend is an optional FastAPI service; the offline desktop app abov
 continues to work independently. See [backend setup](docs/backend/setup.md), the
 [frontend API contract](docs/backend/api-contract.md), and
 [deployment and operations](docs/backend/deployment.md). Install `.[backend]` only
-when running the API. Supabase credentials are configured server-side, never
-committed. The frontend is maintained separately.
+when running the API. Neon PostgreSQL, Managed Better Auth and private S3 storage
+credentials are configured through server environment variables. The unchanged
+[frontend prototype](docs/frontend/ems-event-planner-prototype.html) is a reference,
+not a connected website. Hosted Neon and Vercel verification remains pending; see
+the [migration record](docs/backend/neon-migration.md).

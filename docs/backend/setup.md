@@ -1,127 +1,161 @@
 # EMS Planner backend setup
 
-The optional FastAPI backend reuses the existing Excel reader, parser, resource
-summary and workbook exporter. The desktop app keeps its original dependencies,
-entry point, UI and Windows packaging. There are no frontend changes. The backend
-extra includes tzdata so its calendar timezone also works on Windows without a
-system IANA timezone database.
+The optional FastAPI API defaults to Neon. It reuses the original parser and
+exporter without changing the desktop application. PostgreSQL stores application
+data, Managed Better Auth supplies verified identities, and a single private
+S3-compatible `uploads` bucket stores originals and exports. Processing is
+synchronous and upload size defaults to 3,000,000 bytes.
 
-The implementation supports one shared workspace. Supabase supplies Auth,
-PostgreSQL, private Storage and Row Level Security. Event approval runs as one
-PostgreSQL transaction; browser visibility never substitutes for permission checks.
+## Install and configure
 
-## Local API
-
-Use Python 3.11 or 3.12, including Tk for the desktop regression suite:
+Use Python 3.11 or 3.12 with Tk for desktop regression tests:
 
 ```sh
 python -m venv .venv
 .venv/bin/python -m pip install -e '.[dev,backend,backend-test]'
+npm ci
 ```
 
-On Windows use `.venv\Scripts\python` and the corresponding Scripts executables.
-Set environment variables through your shell or host secret manager. The
-[.env.example](../../.env.example) contains placeholders. No environment file is
-read automatically. To use a local `.env`, install `python-dotenv` in the virtual
-environment and pass `--env-file .env` to Uvicorn. `.env` files are ignored by Git.
+Windows uses `.venv\Scripts\python` and the corresponding Scripts executables.
+The npm package checks Neon infrastructure only; it is not a frontend application.
+Supply variables through the shell or Vercel secret settings. No environment file
+is loaded or created by the application or migration scripts. Never commit or
+print credentials. The retained `.env.example` describes the legacy Supabase
+adapter, not the default Neon configuration.
+
+| Variable | Purpose |
+| --- | --- |
+| `BACKEND_PROVIDER` | `neon` (default); `supabase` explicitly opts into the retained legacy adapter. |
+| `DATABASE_URL` | Selected development branch application connection, normally pooled. Server only. |
+| `DATABASE_URL_UNPOOLED` | Direct connection for migrations; not required by API requests. |
+| `NEON_AUTH_BASE_URL` | Branch Managed Better Auth URL, including its database/auth path. |
+| `NEON_AUTH_JWKS_URL` | The same branch's JWKS URL; normally AUTH_BASE_URL + `/.well-known/jwks.json`. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Server-only Neon Storage credentials. |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Branch Storage endpoint and its signing region. The client uses path-style addressing. |
+| `CORS_ORIGINS` | Comma-separated exact frontend origins; no wildcard. |
+| `INVITE_REDIRECT_URL` | Trusted frontend signup/sign-in and invitation acceptance URL. |
+| `CALENDAR_TIMEZONE` | Source wall-time timezone; defaults to `America/Denver`. |
+| `MAX_UPLOAD_BYTES` | Defaults to `3000000`; do not raise without testing hosting limits. |
+| `NEON_PROJECT_ID`, `NEON_BRANCH_ID`, `NEON_API_KEY` | Migration/provisioning environment only. Project ID must be `restless-grass-51807778`; branch ID must identify non-default, unprotected `development`. Never send the management key to a browser. |
+
+Do not mix a production Auth URL, database connection or Storage credentials into
+a development deployment. Use HTTPS except for localhost tests. The database
+login must be trusted server-only and able to `SET ROLE ems_runtime`. The adapter
+sets that restricted role and verified identity **inside every transaction**;
+never expose these database credentials or SQL functions directly to clients.
+Prefer a dedicated login with membership in `ems_runtime`, no table ownership,
+no role administration and no bypass-RLS privilege for deployed API requests.
 
 ```sh
-.venv/bin/python -m uvicorn ems_backend.app:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn ems_backend.app:app --host 127.0.0.1 --port 8100
 ```
 
-`GET /health` works without Supabase and reports `configured: false`. It is a
-liveness/configuration check, not a database connection probe. Data requests
-without configuration return 503. Interactive OpenAPI is at `/docs`, ReDoc at
-`/redoc`, and the machine-readable contract is at `/openapi.json`.
+`/health` reports configuration presence, not service connectivity. `/docs`,
+`/redoc` and `/openapi.json` describe the contract. Missing configuration returns
+503 for authenticated data requests. Error responses never relay SQL or secrets.
 
-## Supabase configuration
+## Development infrastructure and migrations
 
-Create a development project before using real staff data. Use migrations via
-Supabase CLI; do not manually create production tables. Link only the project you
-intend to change, review the migration, and run `supabase db push` against that
-explicitly selected development project. This work has not pushed any hosted
-migration or configured a production project.
+The sole authorized hosted target is project `restless-grass-51807778`, branch
+`development`. Its ID, default/protected flags, region, Auth and Storage capability
+must be verified before any hosted mutation. Credentials were unavailable during
+this implementation; **no hosted resources or branches have been changed**.
 
-Required server settings:
+`neon.ts` declares Managed Better Auth and exactly one private `uploads` bucket.
+Do not run the default `neon deploy` in this workflow: current CLI documentation
+says it automatically writes an environment file, which this task forbids.
+Provision Auth/Storage through the Neon Console or an explicitly reviewed API
+operation scoped to the verified development branch, then place credentials
+privately in the process/Vercel environment. Do not use an implicit/default branch.
+If installing the CLI is necessary, use `npm i -g neon@latest` and fall back to
+`npx neon@latest`. Read-only CLI output must not expose credentials.
 
-| Variable | Value and purpose |
-| --- | --- |
-| `SUPABASE_URL` | Project HTTPS URL from Supabase project settings. |
-| `SUPABASE_ANON_KEY` | Project anon JWT or publishable API key, used with each caller's access token. The frontend may also use this public key. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only legacy `service_role` JWT, used only to call GoTrue's admin invitation endpoint. Never include it in frontend environment bundles. A new-format secret key is not tested as a replacement for this JWT. |
-| `CORS_ORIGINS` | Comma-separated exact frontend origins, such as the actual development and deployed frontend URLs. No wildcard. |
-| `INVITE_REDIRECT_URL` | Frontend invitation callback URL. Add it to Supabase Auth's allowed redirect URLs. |
-| `CALENDAR_TIMEZONE` | IANA timezone for source workbook dates/times; defaults to `America/Denver`. |
-| `MAX_UPLOAD_BYTES` | Default `3000000`; keep the small default for a Vercel trial. |
+Enable Managed Better Auth before applying the application schema. With the
+verified direct connection and migration environment set privately:
 
-Configure Supabase Auth to **disable public sign-up**, require email confirmation,
-and use an appropriate SMTP provider. Local CLI config also disables sign-up.
-The database additionally rejects new Auth users without a pending, unexpired,
-unrevoked invitation. Never bootstrap users from user-editable Auth metadata.
+```sh
+.venv/bin/python -m scripts.migrate_neon
+```
 
-The migration creates the private `ems-private` bucket and its policies. Keep it
-private. Originals are immutable insert-only objects; neither the API nor its
-users have an overwrite/delete path. Export reads require an active account and
-an approved import (admins can inspect preapproval exports). Data/Storage use the
-user JWT; the service-role key is not used as a general data-access bypass.
+The runner verifies the hosted branch through read-only Neon API calls, checks
+that the direct database hostname belongs to that branch, refuses default or
+protected branches, and serializes checksummed migrations in one transaction.
+Re-running unchanged migrations is safe. A checksum mismatch fails closed.
+Initial schema creation fails on existing application tables; it does not replace
+or truncate them. Disposable localhost databases do not need a Neon management key.
 
-### Bootstrap the first real administrator
+Migrations:
 
-A database/project owner must do this once; no public bootstrap HTTP route exists.
-In the selected development project's SQL editor, create a pending invitation for
-the intended administrator's email with `role='admin'` and `created_by=NULL`.
-Then use Supabase Auth's admin invitation facility to send that email its invite.
-The Auth trigger creates an inactive profile. The recipient follows the invite,
-sets a password if desired, and calls `POST /auth/accept-invitation` after the
-email is verified. Subsequent invitations go through the admin API.
+1. `migrations/neon/001_backend.sql`: profiles/identity mapping, invitations,
+   import lifecycle, source events, planning fields, import links, duplicate-review
+   audit (including skips), resource history, issues, calendar and export metadata;
+   restricted runtime role, RLS, and transactional business functions.
+2. `migrations/shared/002_event_planning_status.sql`: four prototype statuses;
+   old values are retained in `legacy_planning_status` and flagged as
+   `Needs discussion`, never silently treated as confirmed.
+3. `migrations/shared/003_issue_polling.sql`: issue update timestamps and trigger.
 
-Example SQL template; replace the placeholder privately in the SQL editor:
+This initializes a **new application schema on development**. It is not an
+in-place Supabase data copy. If a populated Supabase deployment exists, first
+inventory and back up its rows and objects, then review a cutover mapping that
+preserves internal UUIDs, foreign keys, timestamps, notes, decisions and source
+hashes. Explicitly map verified Managed Better Auth subjects to retained profile
+UUIDs; email equality alone never relinks an existing profile. Copy object bytes
+privately to canonical keys and reconcile metadata/hashes before switching APIs.
+No such existing-data cutover was performed or authorized against shared data.
+
+## Bootstrap and invitations
+
+A database owner privately inserts the first pending admin invitation once:
 
 ```sql
-insert into public.invitations(email, role)
-values ('YOUR_ADMIN_EMAIL', 'admin');
+insert into public.invitations(email, role) values ('YOUR_ADMIN_EMAIL', 'admin');
 ```
 
-Do not activate a profile just because the browser requests an admin role.
-Accepted accounts get the role stored in the invitation. Deactivation takes
-effect on the next API/DB request even while an old access token remains unexpired.
-The final active administrator cannot demote or deactivate themselves.
+That user signs up/signs in with the branch's Managed Better Auth and verifies
+email, then calls `POST /auth/accept-invitation` with the signed access JWT.
+The backend checks the actual `neon_auth."user"` row as well as the JWT before
+creating/activating an EMS profile. Public signup alone grants no EMS membership.
+Subsequent admin invitations create a pending role-bound membership and return
+`delivery: "admin_link"` and the configured `accept_url`. The administrator shares
+that link using their approved channel. **The API does not send invitation email.**
+Managed Auth still handles account email verification/password reset itself;
+configure its sender, trusted origins and redirect URLs on the development branch.
+An expired/revoked invitation cannot activate membership. Account deactivation or
+managed-user banning/unverification is enforced on the next database operation.
+No custom password store or public admin bootstrap endpoint exists.
 
-### Optional fictional seed
+## Local checks
 
-`supabase/seed.sql` is disabled by default. It contains fictional users, an event,
-a resource and a calendar item. Seeded users have no usable login credentials.
-Only run it in a disposable local project, deliberately setting the session flag
-`ems.allow_fictional_seed=on`. Never run it in a shared or production database.
-It is a one-time seed, not an idempotent reset of existing user data.
-
-## Tests without a Supabase project
-
-The regular backend unit tests use no live service. The integration suite and
-HTTP smoke test use a disposable **local PostgreSQL 17** service. They create and
-remove uniquely named databases; they do not modify an existing application DB.
-Use a disposable PostgreSQL instance with a local database-owner test account.
+Set `EMS_TEST_DATABASE_URL` privately to a disposable local PostgreSQL 17 server
+with permission to create scratch databases. Tests only allow localhost/127.0.0.1
+(or the CI service hostname `postgres`), create uniquely named databases, and drop
+only those scratch databases. Never use a shared or production database.
 
 ```sh
-# Set this to your disposable local instance, never production credentials.
-export EMS_TEST_DATABASE_URL='postgresql://USER:PASSWORD@127.0.0.1:5432/postgres'
-DISPLAY=:99 .venv/bin/pytest -q
+DISPLAY=:103 .venv/bin/pytest -q
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/mypy
+npm run check:neon
+.venv/bin/python -m scripts.check_frontend_reference
+.venv/bin/python -m scripts.smoke_neon_local
 .venv/bin/python -m scripts.smoke_backend_local
 ```
 
-Set `DISPLAY` to a running X display on Linux, or use `xvfb-run -a`; Windows tests
-use their desktop display. Without `EMS_TEST_DATABASE_URL`, PostgreSQL cases are
-explicitly skipped; this is not evidence that RLS passed. CI has a dedicated
-PostgreSQL job that runs them and the real HTTP smoke test.
+On Linux use a running X display (or `xvfb-run -a`) for Tk tests. If the test DB
+variable is absent, PostgreSQL cases skip explicitly. The Neon HTTP smoke uses
+real API/JWKS/S3 HTTP and PostgreSQL, with a local signed identity issuer and Moto
+S3 emulator. It proves local adapter behavior, not hosted Managed Better Auth,
+Neon Storage or Vercel. See [verification](verification.md) for actual results.
 
-The local substitute uses the **shipped migration, actual PostgreSQL transactions,
-actual authenticated database roles and RLS**, the real parser, and generated Excel
-files. It simulates email confirmation and keeps Storage bytes in memory while
-checking the real `storage.objects` RLS policies. Its fictional bearer tokens are
-user UUIDs. This substitute exists only in development tests/scripts; the deployed
-API validates bearer tokens with Supabase Auth's `/auth/v1/user` endpoint.
-It does not establish SMTP delivery, GoTrue invite links, hosted Storage behavior,
-or hosted Vercel behavior. Those need a configured development project.
+## Legacy adapter
+
+`src/ems_backend/gateway.py`, `supabase/`, the legacy fixture and HTTP smoke are
+retained for historical regression and an explicit Supabase compatibility mode.
+That mode needs `BACKEND_PROVIDER=supabase`, `SUPABASE_URL`,
+`SUPABASE_ANON_KEY` and a server-only `SUPABASE_SERVICE_ROLE_KEY` for invitations.
+The historical Supabase base migration uses older event statuses; apply the two
+shared upgrades before using this version of the API with an existing legacy DB.
+It retains the old private bucket and Auth mechanics rather than pretending those
+provider resources are interchangeable with Neon. No automatic fallback occurs.

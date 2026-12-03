@@ -8,28 +8,35 @@ IDs and data. Configure the API base URL in the frontend's own environment.
 
 ## Connecting and authentication
 
-1. Configure the frontend Supabase client with the project URL and its public
-   anon/publishable key. Never give it the service-role key.
-2. An admin calls `POST /auth/invitations` with the recipient's email and role.
-   Supabase sends its invitation email to the configured frontend callback.
-3. At the callback, let the Supabase SDK establish the session using the configured
-   callback flow. With a token-hash email template, use
-   `supabase.auth.verifyOtp({token_hash, type: 'invite'})`; with the SDK's standard
-   callback flow, use that flow's session/code exchange. Do not log callback
-   tokens or URLs. Set a password with `supabase.auth.updateUser` if needed.
-4. Send the resulting **access token** to `POST /auth/accept-invitation`. The
-   backend/DB check the confirmed Auth user and the stored invitation, activate
-   the profile and consume the invitation. A confirmed email alone cannot join.
-5. Read `GET /auth/me`. The browser must still handle backend 403 responses if a
-   role changes. Sign-in, password reset, logout and session refresh use Supabase
-   Auth's SDK, not custom password endpoints in this API.
+1. Configure the frontend's Managed Better Auth client with the **development**
+   branch Auth URL. Sign-in, signup, email verification, logout, reset and session
+   refresh belong to that SDK, not custom password endpoints in this API.
+2. An EMS admin calls `POST /auth/invitations` with email and viewer/editor/admin
+   role. The Neon adapter returns `delivery: "admin_link"` and the configured
+   `accept_url`; the administrator shares it. This API does not send invite email.
+3. The recipient signs in and verifies the invited email with Managed Better Auth.
+   Obtain its signed EdDSA **access JWT**, not an opaque cookie/session identifier.
+   Current Neon SDK documentation recommends `authClient.getSession()` and
+   `data.session.token`; adapters differ, so verify the pinned SDK returns the JWT.
+   A `set-auth-jwt` response header is another documented retrieval method. Never
+   log tokens or callback URLs. Cross-origin Auth needs its own trusted-origin and
+   credential-cookie configuration; the FastAPI API uses bearer headers only.
+4. Send the JWT to `POST /auth/accept-invitation`. The backend verifies signature,
+   issuer, audience, expiry and email verification, checks the authoritative
+   managed user, then consumes the matching pending role-bound invitation.
+   A public Auth signup alone cannot join EMS.
+5. Read `GET /auth/me`. Handle 403 when an administrator changes membership. Never
+   infer permissions from browser-editable metadata. Existing employee UUIDs are
+   separate from provider subjects and require owner-reviewed migration mappings.
 
 ```js
-// Documentation example only; integrate with your existing frontend/session layer.
+// Integrate with your existing session layer and framework's environment mechanism.
+// API_BASE_URL is public configuration; no DB/S3/management secrets belong here.
 async function emsApi(path, options = {}) {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data, error } = await authClient.getSession();
+  if (error || !data?.session?.token) throw new Error('Sign in first');
   const headers = new Headers(options.headers);
-  headers.set('Authorization', `Bearer ${session.access_token}`);
+  headers.set('Authorization', `Bearer ${data.session.token}`);
   if (options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
@@ -66,6 +73,7 @@ users cannot set their own role through metadata or a direct table update.
   explicit timezone offsets. Imported wall times use `CALENDAR_TIMEZONE`.
 - List envelopes are `{ "items": [...], "total": 3, "limit": 50, "offset": 0 }`.
   `limit` defaults to 50, range 1–100. `offset` defaults to 0, range 0–100000.
+  `fetched_at` is the server UTC page-response timestamp. It is not a database cursor.
   `total` counts all matching accessible records before pagination. There is no
   cursor. Advance offset by limit until offset + items.length reaches total.
 - Ordinary lists sort by created_at then UUID ascending; calendar lists sort by
@@ -77,7 +85,9 @@ users cannot set their own role through metadata or a direct table update.
   Calendar event-name filtering is a case-insensitive normalized substring;
   calendar location and status filters are exact.
 - Source event fields cannot be PATCHed. Planning status values are
-  `Not reviewed`, `In progress`, `Ready`, `Complete`, `On hold`.
+  `Not reviewed`, `Needs discussion`, `Ready to plan`, `Confirmed`.
+  Calendar task `status` independently retains `Not reviewed`, `In progress`,
+  `Ready`, `Complete`, `On hold`.
 - Original filenames are sanitized to a basename. File paths are server-generated.
 
 ## Endpoint reference
@@ -89,7 +99,7 @@ exists specifically to activate an invited confirmed account.
 | Method and path | Role | Request | Successful response |
 | --- | --- | --- | --- |
 | `GET /health` | Public | None | 200 `{status: "ok", configured: boolean, version: "0.1.0"}`; no secret values or DB probe. |
-| `POST /auth/invitations` | Admin | JSON `email`, `role` | 201 `InvitationView`: id, email, role, expires_at, created_by/at, accepted_at, revoked_at. Email delivery is delegated to Supabase. |
+| `POST /auth/invitations` | Admin | JSON `email`, `role` | 201 `InvitationView`: id, email, role, expires_at, created_by/at, accepted_at, revoked_at. Neon returns delivery=admin_link and accept_url for the admin to share; no invitation email is sent by this API. |
 | `POST /auth/invitations/{invitation_id}/revoke` | Admin | No body | 200 `{id, revoked: true}`; accepted invitations cannot be revoked this way. Deactivate the account instead. |
 | `POST /auth/accept-invitation` | Confirmed invited user | No body | 200 `ProfileView`; repeated acceptance by an active user returns the existing profile. |
 | `GET /auth/me` | Any active user | None | 200 `ProfileView`: id, display_name, email, role, is_active, created_at, updated_at. |
@@ -287,16 +297,43 @@ API error envelope:
 
 | Status | Meaning and frontend action |
 | --- | --- |
-| 401 | Missing/invalid/expired token or unconfirmed email. Refresh the Supabase session or sign in. |
+| 401 | Missing/invalid/expired token or unconfirmed email. Refresh the Managed Better Auth session or sign in. |
 | 403 | Inactive account or insufficient role. Do not retry as another role automatically. |
 | 404 | Unknown/inaccessible record, expired export, or not-yet-approved export for a non-admin. |
 | 409 | Stale/busy import, ambiguous matching without decisions, invitation conflict, or last-admin protection. Refresh and review. |
 | 413 | Empty/oversized upload or workbook processing limit. Explain the limit; do not retry the same bytes indefinitely. |
 | 422 | Invalid UUID/date/body/MIME/workbook, unsupported field, timezone-less manual timestamp, or invalid database constraint. Show safe message/field paths. |
 | 500 | Unexpected backend failure, safe message only. |
-| 503 | Supabase/invitation configuration missing, provider unavailable, or another safe upstream failure. Retry later or contact the administrator. |
+| 503 | Database/Auth/Storage/invitation configuration missing, provider unavailable, or another safe upstream failure. Retry later or contact the administrator. |
 
 Framework 404/405 responses use the same envelope with code http_error. CORS
 preflight failures are standard middleware 400 responses and may be plain text.
 Error field lists never echo input values. Do not depend on SQL error text or a
 particular English error message; use HTTP status and the stable API error code.
+
+## Polling and prototype field mapping
+
+Poll GET /imports/{id} while processing and refresh relevant lists after edits or
+approval. Imports, profiles, events, resources, calendar items and issues expose
+updated_at; pages add fetched_at. Use the existing pagination until all needed
+records are loaded. No incremental since-filter, atomic multi-page snapshot,
+websocket or realtime subscription is promised. Back off on 503, stop on 401/403,
+and pause polling when the page is hidden. Downloads remain private/no-store.
+
+The unchanged HTML prototype is a static reference with no Auth/API calls. Its
+numeric fixture IDs must become opaque API UUID strings; do not Number() them.
+Map its fields without changing the design:
+
+| Prototype | API source |
+| --- | --- |
+| name, date, location, contact | event_name, event_date, location, contact_or_group |
+| time | format start_time/end_time using the documented source timezone |
+| status, notes | planning_status, planning_notes; save using PATCH /events/{id}/planning |
+| resources | GET /resources?event_id=UUID; resource_description and quantity |
+| technical request ID/provenance | source_request_id/source_reservation_id and source_sheet/source_row; original filename from the linked import |
+| upload/export controls | multipart POST /imports; preview/approve; GET /exports and authenticated download |
+
+Keep technical IDs opaque and render server text safely. Only API URL and the
+public branch Auth URL belong in frontend configuration. The prototype has no
+build pipeline/environment loader; those must be supplied by its eventual app.
+The static checker checks syntax/statuses, not a connected frontend login flow.
