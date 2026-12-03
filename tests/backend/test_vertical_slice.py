@@ -21,6 +21,7 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 def api(local_service):
     service, users, connection = local_service
     settings = Settings(
+        backend_provider="supabase",
         supabase_url="https://fictional.supabase.co",
         supabase_anon_key="fictional",
         cors_origins=("https://frontend.example.invalid",),
@@ -92,7 +93,7 @@ def test_invite_upload_preview_approve_calendar_download_end_to_end(api, extensi
     response = client.patch(
         "/events/" + event["id"] + "/planning",
         headers=header(users, "invited"),
-        json={"planning_notes": "Fictional planning note", "planning_status": "Ready"},
+        json={"planning_notes": "Fictional planning note", "planning_status": "Ready to plan"},
     )
     assert response.status_code == 200, response.text
     resources = client.get("/resources", headers=header(users, "viewer")).json()
@@ -173,7 +174,7 @@ def test_changed_import_preserves_planning_and_manual_calendar(api, tmp_path):
         json={
             "planning_notes": "Keep this note",
             "recommendations": "Keep recommendation",
-            "planning_status": "Ready",
+            "planning_status": "Ready to plan",
         },
     )
     cal = client.get("/calendar-items", headers=header(users)).json()["items"][0]
@@ -211,7 +212,7 @@ def test_changed_import_preserves_planning_and_manual_calendar(api, tmp_path):
     assert (after["planning_notes"], after["recommendations"], after["planning_status"]) == (
         "Keep this note",
         "Keep recommendation",
-        "Ready",
+        "Ready to plan",
     )
     assert client.get("/events", headers=header(users)).json()["total"] == 3
     assert client.get("/resources", headers=header(users)).json()["total"] == 5

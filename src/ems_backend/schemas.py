@@ -1,15 +1,16 @@
 """Public response schemas for frontend code generation."""
 
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Any, Generic, Literal, TypeVar
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
 
 class Page(BaseModel, Generic[T]):
+    fetched_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     items: list[T]
     total: int
     limit: int
@@ -27,6 +28,8 @@ class ProfileView(BaseModel):
 
 
 class InvitationView(BaseModel):
+    delivery: str | None = None
+    accept_url: str | None = None
     id: UUID
     email: str
     role: Literal["viewer", "editor", "admin"]
@@ -73,7 +76,7 @@ class SourceEvent(BaseModel):
 class EventView(SourceEvent):
     id: UUID
     source_import_id: UUID
-    planning_status: str
+    planning_status: Literal["Not reviewed", "Needs discussion", "Ready to plan", "Confirmed"]
     planning_notes: str
     recommendations: str
     created_at: datetime
@@ -107,6 +110,7 @@ class IssueView(BaseModel):
     resolved_by: UUID | None
     resolved_at: datetime | None
     created_at: datetime
+    updated_at: datetime
 
 
 class CalendarView(BaseModel):

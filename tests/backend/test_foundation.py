@@ -12,7 +12,13 @@ from ems_backend.processing import XLSX, validate
 
 
 def test_health_openapi_and_missing_configuration():
-    with TestClient(create_app(Settings())) as client:
+    with TestClient(
+        create_app(
+            Settings(
+                backend_provider="supabase",
+            )
+        )
+    ) as client:
         assert client.get("/health").json()["configured"] is False
         schema = client.get("/openapi.json").json()
         assert "/imports/{import_id}/approve" in schema["paths"]
@@ -25,11 +31,13 @@ def test_health_openapi_and_missing_configuration():
 @pytest.mark.parametrize("url", ["http://external.example.invalid", "file:///tmp/data", "*"])
 def test_configuration_rejects_unsafe_urls(url):
     with pytest.raises(ValueError):
-        Settings(supabase_url=url)
+        Settings(backend_provider="supabase", supabase_url=url)
 
 
 def test_credentials_are_not_in_configuration_repr():
-    assert "fictional-secret" not in repr(Settings(supabase_service_role_key="fictional-secret"))
+    assert "fictional-secret" not in repr(
+        Settings(backend_provider="supabase", supabase_service_role_key="fictional-secret")
+    )
 
 
 def test_expansion_and_macro_workbooks_are_rejected():
@@ -40,7 +48,12 @@ def test_expansion_and_macro_workbooks_are_rejected():
             book.writestr("[Content_Types].xml", "<Types/>")
             book.writestr(name, b"X" * 1000)
         with pytest.raises(BackendError):
-            validate(stream.getvalue(), "test.xlsx", XLSX, Settings(max_uncompressed_bytes=900))
+            validate(
+                stream.getvalue(),
+                "test.xlsx",
+                XLSX,
+                Settings(backend_provider="supabase", max_uncompressed_bytes=900),
+            )
 
 
 def test_supabase_transport_uses_user_jwt_for_data_and_service_key_only_for_invites():
@@ -53,6 +66,7 @@ def test_supabase_transport_uses_user_jwt_for_data_and_service_key_only_for_invi
     client = httpx.Client(transport=httpx.MockTransport(response))
     gateway = SupabaseGateway(
         Settings(
+            backend_provider="supabase",
             supabase_url="https://fictional.supabase.co",
             supabase_anon_key="fictional-anon",
             supabase_service_role_key="fictional-service",
@@ -82,7 +96,11 @@ def test_supabase_transport_uses_user_jwt_for_data_and_service_key_only_for_invi
 )
 def test_upstream_errors_do_not_leak_details(status, body, expected):
     service = SupabaseGateway(
-        Settings(supabase_url="https://fictional.supabase.co", supabase_anon_key="fictional"),
+        Settings(
+            backend_provider="supabase",
+            supabase_url="https://fictional.supabase.co",
+            supabase_anon_key="fictional",
+        ),
         httpx.Client(
             transport=httpx.MockTransport(lambda request: httpx.Response(status, json=body))
         ),
@@ -104,13 +122,24 @@ def test_inflated_excel_dimensions_are_bounded():
             '<dimension ref="A1:XFD1048576"/></worksheet>',
         )
     with pytest.raises(BackendError) as error:
-        validate(stream.getvalue(), "large.xlsx", XLSX, Settings())
+        validate(
+            stream.getvalue(),
+            "large.xlsx",
+            XLSX,
+            Settings(
+                backend_provider="supabase",
+            ),
+        )
     assert error.value.status == 413
 
 
 def test_storage_duplicate_errors_are_understood_without_leaking_details():
     service = SupabaseGateway(
-        Settings(supabase_url="https://fictional.supabase.co", supabase_anon_key="fictional"),
+        Settings(
+            backend_provider="supabase",
+            supabase_url="https://fictional.supabase.co",
+            supabase_anon_key="fictional",
+        ),
         httpx.Client(
             transport=httpx.MockTransport(
                 lambda request: httpx.Response(
@@ -129,7 +158,14 @@ def test_unexpected_errors_do_not_log_private_values(caplog):
         def user(self, token):
             raise RuntimeError("private-source-details-never-log")
 
-    with TestClient(create_app(Settings(), BrokenProvider())) as client:
+    with TestClient(
+        create_app(
+            Settings(
+                backend_provider="supabase",
+            ),
+            BrokenProvider(),
+        )
+    ) as client:
         response = client.get("/events", headers={"Authorization": "Bearer fictional"})
         assert response.status_code == 500
         assert "private-source-details" not in response.text

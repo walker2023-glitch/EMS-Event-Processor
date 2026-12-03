@@ -19,6 +19,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .config import Settings
 from .gateway import JSON, BackendError, Gateway, SupabaseGateway
+from .neon_gateway import NeonGateway
 from .processing import XLSX, process, safe_filename, validate
 from .schemas import (
     ApprovalView,
@@ -34,6 +35,7 @@ from .schemas import (
     ResourceView,
     RevocationView,
 )
+from .uploads import equivalent_export
 
 Role = Literal["viewer", "editor", "admin"]
 ItemType = Literal["event", "setup", "teardown", "planning_meeting", "resource_task", "follow_up"]
@@ -153,7 +155,7 @@ class ProfilePatch(StrictModel):
 
 class PlanningPatch(StrictModel):
     planning_status: (
-        Literal["Not reviewed", "In progress", "Ready", "Complete", "On hold"] | None
+        Literal["Not reviewed", "Needs discussion", "Ready to plan", "Confirmed"] | None
     ) = None
     planning_notes: str | None = Field(default=None, max_length=20000)
     recommendations: str | None = Field(default=None, max_length=20000)
@@ -234,12 +236,14 @@ class ErrorResponse(BaseModel):
 
 def create_app(settings: Settings | None = None, service: Gateway | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
-    service = service or SupabaseGateway(settings)
+    service = service or (
+        NeonGateway(settings) if settings.backend_provider == "neon" else SupabaseGateway(settings)
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):  # type: ignore[no-untyped-def]
         yield
-        if isinstance(service, SupabaseGateway):
+        if isinstance(service, (SupabaseGateway, NeonGateway)):
             service.close()
 
     app = FastAPI(
@@ -247,7 +251,8 @@ def create_app(settings: Settings | None = None, service: Gateway | None = None)
         version="0.1.0",
         lifespan=lifespan,
         description=(
-            "Invite-only shared-workspace API. JWT authentication uses Supabase Auth. "
+            "Invite-only shared-workspace API. "
+            "JWT authentication uses the configured identity provider. "
             "Admin approval commits imports atomically. Desktop behavior is independent."
         ),
         responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422, 503)},
@@ -341,7 +346,9 @@ def create_app(settings: Settings | None = None, service: Gateway | None = None)
             actor.token, "begin_invitation", {"p_email": body.email.casefold(), "p_role": body.role}
         )
         try:
-            gateway(request).invite(body.email, settings.invite_redirect_url)
+            delivery = gateway(request).invite(body.email, settings.invite_redirect_url)
+            if delivery:
+                record.update(delivery)
         except BackendError:
             gateway(request).rpc(actor.token, "revoke_invitation", {"p_id": record["id"]})
             raise
@@ -413,8 +420,20 @@ def create_app(settings: Settings | None = None, service: Gateway | None = None)
             result = process(content, extension, settings, record["original_filename"])
             exports = []
             for kind, data in result.pop("exports"):
-                path = f"{import_id}/exports/{uuid4()}/{kind}.xlsx"
-                gateway(request).put(actor.token, path, data, XLSX)
+                if settings.backend_provider == "neon":
+                    name = "cleaned-events.xlsx" if kind == "organized_workbook" else "issues.xlsx"
+                    path = f"exports/{import_id}/{name}"
+                else:
+                    path = f"{import_id}/exports/{uuid4()}/{kind}.xlsx"
+                try:
+                    gateway(request).put(actor.token, path, data, XLSX)
+                except BackendError as exc:
+                    if (
+                        settings.backend_provider != "neon"
+                        or exc.code != "object_exists"
+                        or not equivalent_export(gateway(request).get(actor.token, path), data)
+                    ):
+                        raise
                 exports.append(
                     {
                         "file_type": kind,

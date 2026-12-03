@@ -143,6 +143,8 @@ def postgres_database():
     with psycopg.connect(test_dsn, autocommit=True) as conn:
         conn.execute((Path(__file__).parent / "bootstrap.sql").read_text())
         conn.execute((ROOT / "supabase/migrations/202611190001_ems_backend.sql").read_text())
+        conn.execute((ROOT / "migrations/shared/002_event_planning_status.sql").read_text())
+        conn.execute((ROOT / "migrations/shared/003_issue_polling.sql").read_text())
     yield test_dsn
     with psycopg.connect(dsn, autocommit=True) as server:
         server.execute(sql.SQL("drop database {} with (force)").format(sql.Identifier(identifier)))

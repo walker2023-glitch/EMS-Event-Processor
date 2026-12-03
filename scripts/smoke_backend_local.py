@@ -42,6 +42,8 @@ def main():
         with psycopg.connect(local_dsn, autocommit=True) as owner:
             owner.execute((root / "tests/backend/bootstrap.sql").read_text())
             owner.execute((root / "supabase/migrations/202611190001_ems_backend.sql").read_text())
+            owner.execute((root / "migrations/shared/002_event_planning_status.sql").read_text())
+            owner.execute((root / "migrations/shared/003_issue_polling.sql").read_text())
             admin = str(uuid4())
             owner.execute(
                 "insert into public.invitations(email,role) "
@@ -55,7 +57,9 @@ def main():
             owner.execute("update public.profiles set is_active=true where id=%s", (admin,))
             service = LocalSupabase(local_dsn, owner)
             settings = Settings(
-                supabase_url="https://fictional.supabase.co", supabase_anon_key="fictional"
+                backend_provider="supabase",
+                supabase_url="https://fictional.supabase.co",
+                supabase_anon_key="fictional",
             )
             app = create_app(settings, service)
             listener = socket.socket()
