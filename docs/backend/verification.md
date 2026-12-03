@@ -1,5 +1,65 @@
 # Backend verification record
 
+## Employee frontend integration — December 3, 2026
+
+The approved frontend is now the build template for the connected employee app.
+Its source HTML and entire original stylesheet remain unchanged. The live modules
+replace fictional data/local edits and placeholder upload/export actions with
+signed-session API calls. Layout, colors, dark mode, filters, summaries, technical
+information, the event drawer and planning-note/status controls are retained.
+
+Local commands/results on `codex/ems-neon-migration`:
+
+| Command | Result |
+| --- | --- |
+| `npm ci` | Clean dependency installation passed. |
+| `npm run build` | Passed; output `dist/frontend`. |
+| `npm run check:frontend` | ESLint and Prettier passed. |
+| `npm run test:frontend:unit` | 3 passed: data/UUID/unknown-quantity mapping, approved stylesheet preservation, public configuration allowlist. |
+| `npm run test:frontend` | 7 browser scenarios passed against the real local API/PostgreSQL/JWKS and explicit Auth/S3 fixtures. |
+| `npm run check:neon` | Passed. |
+| `DISPLAY=:104 .venv/bin/pytest -q` | 184 passed, no skips, with disposable EMS_TEST_DATABASE_URL configured. |
+| `.venv/bin/ruff check .` | Passed. |
+| `.venv/bin/ruff format --check .` | Passed. |
+| `.venv/bin/mypy` | Passed, 20 source files. |
+| `.venv/bin/python -m scripts.check_frontend_reference` | Passed. |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities reported for runtime dependencies. |
+
+The browser command used EMS_CHROMIUM_PATH=/usr/bin/chromium and a private
+EMS_TEST_DATABASE_URL for the disposable localhost PostgreSQL server. It starts
+its own test services and built preview; no hosted credentials or reusable user
+JWT files are required. Browser traces are disabled. Fictional screenshots are
+written to ignored work/frontend-review and uploaded by the frontend CI step.
+
+Browser acceptance covers successful/failed/unverified sign-in, session survival
+across reload, explicit employee invitation acceptance, .xls/.xlsx upload,
+source hash/mtime preservation, real preview/issues, duplicate decisions and
+stale-preview recovery, approval, event display, persisted notes/statuses,
+independent-user polling, viewer read-only controls, filter retention and summary
+metrics, dark/mobile views, authenticated workbook downloads and anonymous API
+rejection, draft retention after failed saves/refresh, revoked-access cleanup,
+and account switching without retaining administrator-only preview data.
+
+Neon SDK 0.8.2 is pinned. Its fetch dependency is overridden to the compatible
+1.3.3 patch to satisfy the resolved Better Auth plugin peer requirement; npm ls
+reports a valid dependency tree. The build emits harmless upstream Zod/Rollup
+comment-annotation warnings. The existing Starlette/httpx deprecation warning
+remains in Python tests. No failing check was suppressed.
+
+**Hosted Neon and Vercel verification remain incomplete.** Browser Auth is an
+explicit local HTTP cookie/JWT fixture, not real Managed Better Auth. S3 is Moto.
+The actual SDK, API, PostgreSQL persistence and permission checks are exercised,
+but hosted signup/email verification/reset, callbacks/cookie restrictions,
+Neon Storage and Vercel build/routing/runtime still need development credentials
+and a Preview acceptance run. No remote Neon resources, default/production
+branch, production deployment, source parser or desktop code was changed. No
+PR was merged. See [frontend setup](../frontend/setup.md) and
+[Vercel instructions](deployment.md).
+
+The following is the earlier backend migration verification record; the static
+frontend limitation in that historical stage is superseded by the local frontend
+integration above.
+
 ## Neon migration — December 3, 2026
 
 Verified locally on `codex/ems-neon-migration`, Python 3.12, PostgreSQL 17.
@@ -62,8 +122,9 @@ smokes pass independently of the in-process client; this is not a test failure.
 No live Neon application credentials or usable management key were available.
 No remote project/branch access, managed Auth login/email/session flow, hosted JWKS
 claims, private Neon Object Storage service, hosted migrations or Vercel runtime
-was tested. Zero hosted resources were created or modified. The actual frontend
-is not connected: its reference HTML contains fixtures and placeholder buttons.
+was tested. Zero hosted resources were created or modified. At this earlier stage the frontend was not yet connected. The employee frontend
+is now integrated and verified locally as recorded above; the reference HTML
+stays unchanged as its build template.
 
 The local HTTP smoke uses a fictional signed JWT issuer and minimal
 `neon_auth."user"` table substitute. Moto serves a private S3-compatible HTTP

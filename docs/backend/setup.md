@@ -17,7 +17,9 @@ npm ci
 ```
 
 Windows uses `.venv\Scripts\python` and the corresponding Scripts executables.
-The npm package checks Neon infrastructure only; it is not a frontend application.
+The npm package now builds the employee frontend and checks Neon infrastructure.
+See [frontend setup](../frontend/setup.md) for its two public build variables,
+local dev server and browser tests.
 Supply variables through the shell or Vercel secret settings. No environment file
 is loaded or created by the application or migration scripts. Never commit or
 print credentials. The retained `.env.example` describes the legacy Supabase

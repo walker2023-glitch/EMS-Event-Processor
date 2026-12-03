@@ -1,7 +1,8 @@
 # EMS Planner frontend API contract
 
-Use the separately hosted frontend with this API; no frontend components or design
-are supplied. `/openapi.json` is the authoritative machine-readable contract,
+The employee frontend builds from the approved HTML using this API. It can share
+a Vercel origin with FastAPI or target a separately hosted API. See
+[frontend setup](../frontend/setup.md). `/openapi.json` is the authoritative machine-readable contract,
 including request and typed response schemas, enums, required fields and parameter
 limits. `/docs` provides an interactive client. All examples below use fictional
 IDs and data. Configure the API base URL in the frontend's own environment.
@@ -320,9 +321,8 @@ records are loaded. No incremental since-filter, atomic multi-page snapshot,
 websocket or realtime subscription is promised. Back off on 503, stop on 401/403,
 and pause polling when the page is hidden. Downloads remain private/no-store.
 
-The unchanged HTML prototype is a static reference with no Auth/API calls. Its
-numeric fixture IDs must become opaque API UUID strings; do not Number() them.
-Map its fields without changing the design:
+The unchanged approved HTML remains the visual template. The connected
+frontend modules use opaque UUID strings and map its fields without redesign:
 
 | Prototype | API source |
 | --- | --- |
@@ -334,6 +334,8 @@ Map its fields without changing the design:
 | upload/export controls | multipart POST /imports; preview/approve; GET /exports and authenticated download |
 
 Keep technical IDs opaque and render server text safely. Only API URL and the
-public branch Auth URL belong in frontend configuration. The prototype has no
-build pipeline/environment loader; those must be supplied by its eventual app.
-The static checker checks syntax/statuses, not a connected frontend login flow.
+public branch Auth URL belong in frontend configuration. Vite compiles the public
+API/Auth URLs from process variables without loading
+environment files. The reference checker checks syntax/statuses; Playwright
+exercises the connected frontend against the real local API/PostgreSQL and
+explicitly fictional Auth/Storage fixtures. Hosted login remains unverified.

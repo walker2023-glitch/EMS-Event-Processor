@@ -96,7 +96,10 @@ continues to work independently. See [backend setup](docs/backend/setup.md), the
 [frontend API contract](docs/backend/api-contract.md), and
 [deployment and operations](docs/backend/deployment.md). Install `.[backend]` only
 when running the API. Neon PostgreSQL, Managed Better Auth and private S3 storage
-credentials are configured through server environment variables. The unchanged
-[frontend prototype](docs/frontend/ems-event-planner-prototype.html) is a reference,
-not a connected website. Hosted Neon and Vercel verification remains pending; see
+credentials are configured through server environment variables. The employee
+frontend now builds from the unchanged
+[approved prototype](docs/frontend/ems-event-planner-prototype.html). Run `npm ci`
+and `npm run dev`; [frontend setup](docs/frontend/setup.md) covers public
+configuration, sign-in, imports, planning and private downloads. Hosted Neon and
+Vercel verification remains pending; see
 the [migration record](docs/backend/neon-migration.md).

@@ -1,8 +1,9 @@
 # Backend deployment and operations
 
 The API targets Vercel with Neon development infrastructure. Local checks pass;
-**no hosted Neon or Vercel deployment has been verified**. The unchanged HTML
-prototype is a design reference, not a connected frontend deployment.
+**no hosted Neon or Vercel deployment has been verified**. The employee frontend now builds from the unchanged approved HTML and connects
+to these APIs. Local browser tests pass with explicitly fictional Auth/Storage
+fixtures; hosted authentication and deployment remain unverified.
 
 ## Exact next steps for Vercel Preview
 
@@ -19,24 +20,28 @@ prototype is a design reference, not a connected frontend deployment.
    printing it. Run `python -m scripts.migrate_neon`. Bootstrap a fictional admin
    invitation and complete real Managed Better Auth email verification/login.
    Existing application tables require a reviewed data cutover rather than reset.
-4. Import this repository/branch as a Vercel **Preview** project. Select Other
-   framework, repository root, install command `python -m pip install -r requirements.txt`,
-   and no frontend build/output-directory command. Use the existing
-   `api/index.py` ASGI entry and `vercel.json` rewrite/function configuration.
-   Do not invent an npm build script; the npm package is infrastructure-only.
-   Use a supported Python 3.11/3.12 runtime if offered by the selected project;
-   validate installation and runtime compatibility in the Preview build logs.
+4. Import this repository/branch as a Vercel **Preview** project at repository root.
+   Use Node 22, install command `npm ci`, build `npm run build`, output directory
+   `dist/frontend`. The existing requirements.txt supplies Python dependencies for
+   `api/index.py`. `vercel.json` serves the website and rewrites the existing root
+   API paths to FastAPI. Its local build is verified; Vercel routing/build/runtime
+   still requires a real Preview test. Use a supported Python runtime matching the
+   tested Python 3.11/3.12 range if available in project settings.
 5. In Preview-scoped Vercel environment settings add BACKEND_PROVIDER=neon,
    DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL, AWS_ACCESS_KEY_ID,
    AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3, AWS_REGION, CORS_ORIGINS,
    INVITE_REDIRECT_URL, CALENDAR_TIMEZONE and MAX_UPLOAD_BYTES. Keep direct-owner
    migration URLs and NEON_API_KEY in the private migration environment rather
-   than the API function. Redeploy after environment changes.
-6. Deploy the existing frontend design as a separate app and supply its public
-   API base URL and branch Auth URL through that app's actual environment
-   mechanism. Add its exact origin to CORS and Managed Auth trusted origins and
-   redirects. Follow the [field/session mapping](api-contract.md); the reference
-   HTML currently uses local fixtures and has no login/API integration.
+   than the API function. Add VITE_NEON_AUTH_URL for the **development** branch.
+   Leave VITE_API_BASE_URL empty for the combined same-origin site, or provide an
+   explicit separately hosted API URL. These are the only public build settings;
+   never prefix a server secret with VITE_. Redeploy after environment changes.
+6. Set Managed Better Auth trusted origins and verification/reset callbacks to the
+   actual Preview origin. Match backend CORS when using a separate API origin.
+   The original frontend design is now connected; follow [frontend setup](../frontend/setup.md).
+   Validate third-party cookie restrictions with Neon's supported domain/proxy
+   setup if needed. Use the account/invitation, upload/review, planning and workbook
+   download controls rather than bypassing their authorization checks.
 7. Visit Preview /health and /openapi.json, then run the hosted smoke: real login
    and invitation acceptance, both workbook uploads, unchanged source hashes,
    preview/approval, persisted events/resources/calendar, editor planning edits,

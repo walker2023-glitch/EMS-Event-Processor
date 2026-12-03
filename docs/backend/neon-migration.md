@@ -43,9 +43,10 @@ The newer backend branch contains a static reference at
 unchanged into this branch; its design was not edited. It uses sample arrays,
 local JavaScript edits, numeric IDs, and placeholder upload/export toasts, with no
 HTTP API, Auth client, environment wiring or build script. Its syntax and four
-planning statuses have a reproducible static check. API integration requires
-mapping the documented UUID/field shapes into the existing design; do not claim
-the current prototype is connected. See [API contract](api-contract.md).
+planning statuses have a reproducible static check. The employee application now
+builds from this unchanged visual template; frontend modules connect its controls
+to the API, with local browser verification. The reference itself stays unchanged.
+See [frontend setup](../frontend/setup.md) and [API contract](api-contract.md).
 
 ## Infrastructure and deployment gates
 
@@ -78,8 +79,8 @@ link rather than falsely claiming a managed invitation email was sent.
 4. Test actual Managed Better Auth signup/email verification/login/refresh,
    branch JWT claims, private upload/read, both exports, denied unauthorized
    downloads and persisted planning/events against those hosted services.
-5. Connect the existing frontend design using its actual framework/environment
-   mechanism, then verify configured origins/callbacks and the deployed flow.
+5. Supply the connected frontend public build variables, then verify real hosted
+   Auth origins/callbacks and the deployed flow. Local frontend integration is tested.
 6. Deploy a Vercel Preview and run representative size/duration/download checks.
    A local pass does not establish Vercel readiness.
 
