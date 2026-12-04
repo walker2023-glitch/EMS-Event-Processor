@@ -1,5 +1,37 @@
 # EMS Event Processor
 
+Website that will use [vercel](https://vercel.com/) and [neon](https://neon.com/?gad_source=1&gad_campaignid=21329093217&gbraid=0AAAAAqiR81oL-sJGeF5GfCvck7E4rScaJ&gclid=Cj0KCQiAw8TYBhCLARIsAORGCx7hBJT6ujcrUuDZShA7J8zcTHorXUhbjPxueNw_pd5ENVRn51-IKCsaAt9wEALw_wcB) to help the supervisors have a better idea of events across campus. 
+
+Problem it solves/purpose:
+-TJ wants to be more in the loop about events happening on campus and wants to be more proactive about plannig them.
+-He will have a weekly meeting on Fridays with supervisors (we only know that Mitch will be one of the people there) to help plan out and look at events and make sure everything is covered for them.
+
+The solution we have determined so far is creating a website that they can make notes about the events.
+How it works is that you will upload the excel from EMS and it will be entered into the database hosted neon. 
+Then you can make notes and other stuff on the website about it.
+
+One future potential problem that someone brought up is if changes are made to the event, the website will not be updated to. 
+Also, If changes are made on the website, they will have to go through and add those changes to EMS.
+
+Not a perfect solution right now, but steps in the right direction.
+
+## Optional EMS Planner backend
+
+The website backend is an optional FastAPI service; the offline desktop app above
+continues to work independently. See [backend setup](docs/backend/setup.md), the
+[frontend API contract](docs/backend/api-contract.md), and
+[deployment and operations](docs/backend/deployment.md). Install `.[backend]` only
+when running the API. Neon PostgreSQL, Managed Better Auth and private S3 storage
+credentials are configured through server environment variables. The employee
+frontend now builds from the unchanged
+[approved prototype](docs/frontend/ems-event-planner-prototype.html). Run `npm ci`
+and `npm run dev`; [frontend setup](docs/frontend/setup.md) covers public
+configuration, sign-in, imports, planning and private downloads. Hosted Neon and
+Vercel verification remains pending; see
+the [migration record](docs/backend/neon-migration.md).
+
+## Desktop application (retained)
+
 A local, one-screen desktop app that turns an EMS Setup Worksheet `.xls` or
 `.xlsx` report into organized Excel tables. Choose an input, click **Process
 File**, choose where to save, and review the completion counts and any issues.
@@ -89,17 +121,3 @@ activating the virtual environment. Distribute the entire
 folder on Windows and publishes it as a workflow artifact. Follow the manual
 release checklist in [developer notes](docs/development.md).
 
-## Optional EMS Planner backend
-
-The website backend is an optional FastAPI service; the offline desktop app above
-continues to work independently. See [backend setup](docs/backend/setup.md), the
-[frontend API contract](docs/backend/api-contract.md), and
-[deployment and operations](docs/backend/deployment.md). Install `.[backend]` only
-when running the API. Neon PostgreSQL, Managed Better Auth and private S3 storage
-credentials are configured through server environment variables. The employee
-frontend now builds from the unchanged
-[approved prototype](docs/frontend/ems-event-planner-prototype.html). Run `npm ci`
-and `npm run dev`; [frontend setup](docs/frontend/setup.md) covers public
-configuration, sign-in, imports, planning and private downloads. Hosted Neon and
-Vercel verification remains pending; see
-the [migration record](docs/backend/neon-migration.md).
