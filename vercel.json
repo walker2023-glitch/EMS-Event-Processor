@@ -1,0 +1,75 @@
+{
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/docs",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/docs/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/redoc",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/me",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/accept-invitation",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/invitations/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/profiles/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/imports/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/events/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/resources/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/issues/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/calendar-items/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/exports/:path*",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/index.html"
+    }
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/frontend"
+}

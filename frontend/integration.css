@@ -1,0 +1,64 @@
+/* Additive states/forms use the approved theme, without changing its existing rules. */
+.employee-dialog {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  width: min(440px, calc(100vw - 24px));
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+.employee-dialog::backdrop {
+  background: rgba(5, 24, 28, 0.35);
+}
+.employee-dialog .detail-body {
+  padding: 24px;
+}
+.employee-dialog h2 {
+  margin-top: 0;
+}
+.auth-links {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.employee-actions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.workspace-message {
+  margin: 0 0 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workspace-message[data-state="error"],
+#authMessage[data-state="error"],
+#importMessage[data-state="error"] {
+  color: var(--danger);
+}
+button:disabled,
+select:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+[hidden] {
+  display: none !important;
+}
+#importPanel .resource-card {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+#importPanel .resource-card p {
+  margin: 5px 0;
+}
+#importPanel .resource-card select {
+  max-width: 100%;
+}
+#importPanel .technical {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#detailMessage {
+  overflow-wrap: anywhere;
+}

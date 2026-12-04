@@ -1,0 +1,94 @@
+<dialog id="authDialog" class="employee-dialog" aria-labelledby="authTitle">
+  <form id="authForm" class="detail-body">
+    <h2 id="authTitle">Employee sign in</h2>
+    <p class="subtext">Use your invited employee account.</p>
+    <label class="form-label" for="authName" hidden>Name</label>
+    <input id="authName" autocomplete="name" maxlength="200" hidden />
+    <label class="form-label" for="authEmail">Email</label>
+    <input
+      id="authEmail"
+      type="email"
+      autocomplete="username"
+      required
+      maxlength="254"
+    />
+    <label class="form-label" for="authPassword">Password</label>
+    <input
+      id="authPassword"
+      type="password"
+      autocomplete="current-password"
+      required
+    />
+    <p id="authMessage" class="subtext" role="status" aria-live="polite"></p>
+    <div class="save-row">
+      <button type="button" class="secondary-button" id="authClose">
+        Close
+      </button>
+      <button class="primary-button" id="authSubmit">Sign in</button>
+    </div>
+    <div class="save-row auth-links">
+      <button type="button" class="edit-note" id="signUpLink">
+        Create invited account
+      </button>
+      <button type="button" class="edit-note" id="resetLink">
+        Forgot password?
+      </button>
+      <button type="button" class="edit-note" id="verifyLink" hidden>
+        Resend verification email
+      </button>
+      <button type="button" class="edit-note" id="acceptInvitation" hidden>
+        Accept employee invitation
+      </button>
+    </div>
+  </form>
+</dialog>
+<section
+  id="importPanel"
+  class="detail-panel"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="importTitle"
+  inert
+>
+  <div class="detail-header">
+    <div>
+      <div class="breadcrumb">EMS workbook / Import review</div>
+      <h2 id="importTitle">Upload EMS File</h2>
+    </div>
+    <button
+      type="button"
+      id="closeImport"
+      class="icon-button"
+      aria-label="Close import review"
+    >
+      ×
+    </button>
+  </div>
+  <div class="detail-body">
+    <section class="detail-section" id="uploadSection">
+      <h3>Select workbook</h3>
+      <label class="form-label" for="workbookFile"
+        >EMS workbook (.xls or .xlsx, up to 3 MB)</label
+      >
+      <input id="workbookFile" type="file" accept=".xls,.xlsx" />
+      <div class="save-row">
+        <button type="button" class="primary-button" id="processWorkbook">
+          Upload and preview
+        </button>
+      </div>
+    </section>
+    <p id="importMessage" role="status" aria-live="polite" class="subtext"></p>
+    <div id="importReview"></div>
+    <div id="downloadChoices"></div>
+    <div class="save-row">
+      <button type="button" class="primary-button" id="approveImport" hidden>
+        Approve import
+      </button>
+    </div>
+    <section class="detail-section">
+      <h3>Recent imports</h3>
+      <div id="recentImports"></div>
+    </section>
+  </div>
+</section>

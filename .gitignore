@@ -11,3 +11,17 @@ dist/
 *.egg-info/
 work/
 *.log
+
+.env
+.env.*
+!.env.example
+
+# Local Neon context and infrastructure dependencies
+.neon
+.neon/
+node_modules/
+
+# Generated from the approved frontend template and browser-test output
+frontend/index.html
+playwright-report/
+test-results/

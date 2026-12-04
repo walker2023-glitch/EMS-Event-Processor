@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install -e '.[dev,backend,backend-test]'
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
@@ -42,3 +42,45 @@ jobs:
         with:
           name: EMS-Event-Processor-Windows
           path: dist/EMS Event Processor/
+
+  backend-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: fictional-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      EMS_TEST_DATABASE_URL: postgresql://postgres:fictional-ci-only@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,backend,backend-test]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: python -m pytest -q tests/backend
+      - run: python -m scripts.smoke_backend_local
+      - run: python -m scripts.smoke_neon_local
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run check:neon
+      - run: python -m scripts.check_frontend_reference
+      - run: npm run build
+      - run: npm run check:frontend
+      - run: npm run test:frontend:unit
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EMS-Employee-Frontend-Review
+          path: work/frontend-review/
