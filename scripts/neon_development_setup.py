@@ -279,6 +279,11 @@ def report(results, failure=None):
         ]
     content = "\n".join(lines) + "\n"
     print(content)
+    if failure:
+        # Annotations remain readable through GitHub's API when artifact/log
+        # downloads are unavailable. Both the phase and diagnostic are constants.
+        phase = next((p for p in PHASES if results.get(p) == "FAILED"), "Setup")
+        print(f"::error title=Neon development verification::{phase}: {failure}")
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf8") as stream:
             stream.write(content)

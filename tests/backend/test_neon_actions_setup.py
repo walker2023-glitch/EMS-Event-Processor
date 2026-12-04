@@ -269,6 +269,10 @@ def test_main_reports_only_safe_diagnostics(monkeypatch, capsys, tmp_path):
     output = capsys.readouterr()
     assert marker not in output.out + output.err + summary.read_text()
     assert "FAILED / INCOMPLETE" in summary.read_text()
+    assert (
+        "::error title=Neon development verification::Setup: "
+        "unexpected-provider-or-database-error" in output.out
+    )
 
 
 def test_workflow_is_manual_only_and_neon_key_is_secret_bound():
