@@ -1,0 +1,60 @@
+name: Neon development setup (manual)
+run-name: Neon development provisioning and hosted smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_target:
+        description: 'Type development to authorize setup and fictional smoke data on development only'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-restless-grass-51807778-development
+  cancel-in-progress: false
+
+jobs:
+  setup-development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: neon-development
+    steps:
+      - name: Refuse other events, repositories, refs, or targets
+        env:
+          CONFIRM_NEON_TARGET: ${{ inputs.confirm_target }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          allowed = (
+              os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+              and os.environ.get('GITHUB_REPOSITORY') == 'walker2023-glitch/EMS-Event-Processor'
+              and os.environ.get('GITHUB_REF') == 'refs/heads/codex/ems-neon-migration'
+              and os.environ.get('CONFIRM_NEON_TARGET') == 'development'
+          )
+          if not allowed:
+              sys.exit('Refused: select codex/ems-neon-migration and confirm development. No Neon changes made.')
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Install the reviewed backend dependencies without secrets
+        run: python -m pip install -r requirements.txt
+      - name: Provision, migrate and verify hosted development services
+        env:
+          # Secret is available only to this step, never a dispatch input or command argument.
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_SMOKE_ADMIN_EMAIL: ${{ secrets.NEON_SMOKE_ADMIN_EMAIL }}
+          NEON_SMOKE_ADMIN_PASSWORD: ${{ secrets.NEON_SMOKE_ADMIN_PASSWORD }}
+          NEON_SMOKE_VIEWER_EMAIL: ${{ secrets.NEON_SMOKE_VIEWER_EMAIL }}
+          NEON_SMOKE_VIEWER_PASSWORD: ${{ secrets.NEON_SMOKE_VIEWER_PASSWORD }}
+          CONFIRM_NEON_TARGET: ${{ inputs.confirm_target }}
+        run: python -m scripts.neon_development_setup
+      # Intentionally no env files, caches/artifact uploads, or Vercel deployment.

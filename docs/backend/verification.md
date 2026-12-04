@@ -117,6 +117,31 @@ smokes pass independently of the in-process client; this is not a test failure.
 - Preservation of legacy Complete in `legacy_planning_status` while requiring
   explicit discussion rather than falsely treating it as event confirmation.
 
+## Manual Actions setup validation
+
+The manual development setup workflow and its safety guards are documented in
+[the browser-only setup guide](github-actions-neon-setup.md). Local verification
+after adding this workflow:
+
+- `DISPLAY=:105 EMS_TEST_DATABASE_URL=<disposable-local-database> .venv/bin/pytest -q`:
+  **215 passed**, including 31 new workflow/runner tests and the local end-to-end
+  runner smoke; one upstream Starlette/httpx deprecation warning.
+- `.venv/bin/ruff check .`: passed.
+- `.venv/bin/ruff format --check .`: passed (64 files).
+- `.venv/bin/mypy`: passed (20 source files).
+- `npm run check:neon`: passed.
+- `work/actionlint/actionlint -shellcheck= .github/workflows/neon-development-setup.yml`:
+  passed using checksum-verified actionlint v1.7.7; shellcheck integration disabled.
+- `git diff --check`: passed.
+
+The disposable PostgreSQL server and local Auth/S3 substitutes are explicitly
+test infrastructure. No Actions run was dispatched, hosted service was changed,
+secret installed, PR merged or Vercel deployment performed. Hosted verification
+remains incomplete until the owner supplies Actions secrets and manually runs
+the workflow; its summary reports actual hosted results independently.
+The approved HTML, frontend implementation, desktop, backend application,
+parser and export code were unchanged by this workflow addition.
+
 ## What is NOT verified
 
 No live Neon application credentials or usable management key were available.

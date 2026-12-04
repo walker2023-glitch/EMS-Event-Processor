@@ -1,5 +1,8 @@
 # Backend deployment and operations
 
+For a browser-only, manually triggered Neon setup, follow
+[GitHub Actions development setup](github-actions-neon-setup.md).
+
 The API targets Vercel with Neon development infrastructure. Local checks pass;
 **no hosted Neon or Vercel deployment has been verified**. The employee frontend now builds from the unchanged approved HTML and connects
 to these APIs. Local browser tests pass with explicitly fictional Auth/Storage

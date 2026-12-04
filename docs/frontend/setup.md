@@ -1,5 +1,8 @@
 # EMS Event Planner employee frontend
 
+Neon development infrastructure can be set up without a terminal using the
+[manual GitHub Actions workflow](../backend/github-actions-neon-setup.md).
+
 The actual employee application is built from the approved
 `docs/frontend/ems-event-planner-prototype.html`. That reference is unchanged.
 `npm run build` generates the HTML shell from it, keeps its entire stylesheet,

@@ -1,5 +1,8 @@
 # EMS Planner backend setup
 
+For a browser-only, manually triggered Neon setup, follow
+[GitHub Actions development setup](github-actions-neon-setup.md).
+
 The optional FastAPI API defaults to Neon. It reuses the original parser and
 exporter without changing the desktop application. PostgreSQL stores application
 data, Managed Better Auth supplies verified identities, and a single private
