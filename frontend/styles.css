@@ -1,0 +1,1865 @@
+:root {
+    --bg: #f4f6f7;
+    --panel: #ffffff;
+    --panel-soft: #edf2f3;
+    --text: #23383f;
+    --muted: #61757c;
+    --border: #d9e2e5;
+    --accent: #2c777b;
+    --accent-2: #5a999c;
+    --accent-soft: #dfefed;
+    --brand-deep: #1b5559;
+    --ready-bg: #adddc1;
+    --ready-text: #214f39;
+    --status-review-bg: #e8bfc0;
+    --status-review-text: #692c35;
+    --status-discussion-bg: #f0d8ab;
+    --status-discussion-text: #624919;
+    --status-confirmed-bg: #badfed;
+    --status-confirmed-text: #244e67;
+    --warning: #8b6529;
+    --warning-soft: #f6e9d1;
+    --danger: #a34d54;
+    --danger-soft: #f5e2e3;
+    --shadow: 0 12px 30px rgba(23, 52, 58, .08);
+  }
+
+  [data-theme="dark"] {
+    --bg: #142225;
+    --panel: #1c3035;
+    --panel-soft: #263b40;
+    --text: #edf4f3;
+    --muted: #b0c2c4;
+    --border: #3b555a;
+    --accent: #6ac6bf;
+    --accent-2: #93d2cc;
+    --accent-soft: #2d5251;
+    --brand-deep: #326d70;
+    --ready-bg: #60c493;
+    --ready-text: #102d20;
+    --status-review-bg: #d77f87;
+    --status-review-text: #321419;
+    --status-discussion-bg: #e1b16a;
+    --status-discussion-text: #382707;
+    --status-confirmed-bg: #7bb9da;
+    --status-confirmed-text: #132d41;
+    --warning: #ebc17e;
+    --warning-soft: #4b3e2a;
+    --danger: #eca4a6;
+    --danger-soft: #4b3238;
+    --shadow: 0 12px 30px rgba(0, 0, 0, .22);
+  }
+
+  * { box-sizing: border-box; }
+
+  /* Match light-mode scrollbar thickness to the established dark-mode size.
+     Colors and other native light-mode scrollbar styling remain unchanged. */
+  body:not([data-theme="dark"]),
+  body:not([data-theme="dark"]) * {
+    scrollbar-width: thin;
+  }
+  body:not([data-theme="dark"]) *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  /* Dark-theme scrollbars: applied only while dark mode is active. */
+  body[data-theme="dark"],
+  body[data-theme="dark"] * {
+    scrollbar-color: #49636a #172a2e;
+    scrollbar-width: thin;
+  }
+  body[data-theme="dark"] *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  body[data-theme="dark"] *::-webkit-scrollbar-track {
+    background: #172a2e;
+    border-radius: 8px;
+  }
+  body[data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: #49636a;
+    border: 2px solid #172a2e;
+    border-radius: 8px;
+  }
+  body[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+    background: #607b82;
+  }
+  body[data-theme="dark"] *::-webkit-scrollbar-corner {
+    background: #172a2e;
+  }
+
+  /* Reserve the same scrollbar gutter in both themes so scrollable panels
+     do not shift horizontally when the user switches between light and dark.
+     This changes positioning only; existing colors, dimensions and shapes stay intact. */
+  aside,
+  main,
+  .table-wrap,
+  .detail-body,
+  .summary-scroll,
+  .filter-menu {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: var(--sidebar-width, 250px) minmax(0, 1fr);
+    transition: grid-template-columns .22s ease;
+    overflow: hidden;
+  }
+
+  aside {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .sidebar-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .sidebar-top .brand { flex: 1; min-width: 0; }
+  .sidebar-toggle { flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel-soft); color: var(--text); border-radius: 8px; width: 30px; height: 32px; display: grid; place-items: center; padding: 0; line-height: 1; font-size: 18px; text-align: center; }
+  .sidebar-toggle:hover { background: var(--accent-soft); }
+  .sidebar-toggle svg { display: block; width: 18px; height: 18px; margin: 0; flex: none; }
+  .sidebar-collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+  .nav-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; font-size: 18px; }
+  .app.sidebar-collapsed { --sidebar-width: 64px; }
+  .sidebar-collapsed aside { padding-left: 6px; padding-right: 6px; gap: 20px; }
+  .sidebar-collapsed .sidebar-top { flex-direction: column-reverse; }
+  .sidebar-collapsed .brand { padding: 0; justify-content: center; }
+  .sidebar-collapsed .brand-mark { width: 38px; height: 38px; font-size: 12px; }
+  .sidebar-collapsed .brand-copy, .sidebar-collapsed .nav-label, .sidebar-collapsed .sidebar-bottom { display: none; }
+  .sidebar-collapsed .nav-button { justify-content: center; padding: 11px 3px; }
+  .sidebar-collapsed .sidebar-toggle { width: 38px; }
+  /* Consistent icon geometry and spacing in the narrow navigation rail. */
+  .nav-icon { width: 22px; height: 22px; min-width: 22px; flex: 0 0 22px; line-height: 1; }
+  .nav-icon svg { width: 21px; height: 21px; display: block; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+  .sidebar-collapsed nav { gap: 10px; justify-items: center; width: 100%; }
+  .sidebar-collapsed .nav-button { width: 46px; height: 46px; padding: 0; justify-content: center; gap: 0; }
+  .sidebar-collapsed .sidebar-top { align-items: center; width: 100%; gap: 12px; }
+  .sidebar-collapsed .sidebar-toggle { height: 38px; align-self: center; }
+  .nav-button:focus-visible, .sidebar-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 560px) {
+    aside nav { gap: 10px; justify-items: center; width: 100%; }
+    aside .nav-button { width: 46px; height: 46px; padding: 0; justify-content: center; gap: 0; }
+    aside .sidebar-top { align-items: center; gap: 12px; }
+    aside .sidebar-toggle { height: 38px; align-self: center; }
+  }
+
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--brand-deep));
+  }
+
+  .brand strong {
+    display: block;
+    font-size: 15px;
+  }
+
+  .brand span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  nav {
+    display: grid;
+    gap: 7px;
+  }
+
+  .nav-button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    text-align: left;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    font-weight: 650;
+  }
+
+  .nav-button:hover,
+  .nav-button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  main {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+  }
+
+  header {
+    height: 76px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px;
+  }
+
+  .breadcrumb {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 23px;
+    letter-spacing: -.4px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .icon-button,
+  .secondary-button,
+  .primary-button {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-weight: 700;
+  }
+
+  .icon-button {
+    width: 40px;
+    padding: 9px 0;
+    font-size: 17px;
+  }
+
+  .primary-button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* Clear Filters label colors only; preserve existing button surfaces and hover behavior. */
+  :root { --clear-filter-label: #526970; }
+  [data-theme="dark"] { --clear-filter-label: #ffffff; }
+
+  /* Clear Filters buttons use the same theme surface, border and text as filter inputs. */
+  #clearPlanningFilters,
+  #clearResourcePageFilters,
+  #clearIssuePageFilters,
+  #summaryClearFilters,
+  #calendarClear {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--clear-filter-label);
+  }
+  #clearPlanningFilters:hover,
+  #clearResourcePageFilters:hover,
+  #clearIssuePageFilters:hover,
+  #summaryClearFilters:hover,
+  #calendarClear:hover {
+    background: var(--panel-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .primary-button:hover { filter: brightness(.94); }
+  .secondary-button:hover,
+  .icon-button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .content {
+    padding: 30px 34px 44px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  .intro {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: end;
+    margin-bottom: 22px;
+  }
+
+  .intro p {
+    margin: 7px 0 0;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 99px;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+  }
+
+  .metric {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Dashboard metrics share the Upload EMS File button's theme accent. */
+  .metrics .metric {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .metrics .metric .metric-label,
+  .metrics .metric .metric-note { color: #ffffff; }
+  [data-theme="dark"] .metrics .metric,
+  [data-theme="dark"] .metrics .metric .metric-label,
+  [data-theme="dark"] .metrics .metric .metric-note { color: #142225; }
+  .metrics .metric[role="button"]:hover {
+    border-color: var(--accent);
+    filter: brightness(.94);
+  }
+  .metrics .metric[role="button"]:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .metric-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+  }
+
+  .metric-value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 7px;
+  }
+
+  .metric-note {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .workspace {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .toolbar {
+    padding: 17px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .toolbar-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .search {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .search input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 10px 12px 10px 44px;
+    outline: none;
+  }
+
+  .search input:focus,
+  select:focus,
+  textarea:focus,
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search .search-icon svg { display: block; }
+
+  select {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 10px 30px 10px 11px;
+    outline: none;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 960px;
+  }
+
+  th {
+    text-align: left;
+    color: var(--muted);
+    background: var(--panel-soft);
+    padding: 12px 16px;
+    font-size: 11px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 15px 16px;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 13px;
+  }
+
+  tbody tr {
+    transition: background .15s;
+  }
+
+  tbody tr:hover,
+  tbody tr.selected {
+    background: var(--accent-soft);
+  }
+
+  .event-name {
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .subtext {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .resource-list {
+    color: var(--text);
+    max-width: 250px;
+    line-height: 1.6;
+  }
+
+  /* Planning Status is read-only outside Event Details. */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 750;
+    white-space: normal;
+  }
+  .status-badge[data-status="Not reviewed"] { background: var(--status-review-bg); color: var(--status-review-text); }
+  .status-badge[data-status="Needs discussion"] { background: var(--status-discussion-bg); color: var(--status-discussion-text); }
+  .status-badge[data-status="Ready to plan"] { background: var(--ready-bg); color: var(--ready-text); }
+  .status-badge[data-status="Confirmed"] { background: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+
+  /* The editable Planning Status control exists only in Event Details. */
+  #detailStatus option { background: var(--panel); color: var(--text); }
+  #detailStatus option[value="Not reviewed"] { background: var(--status-review-bg); color: var(--status-review-text); }
+  #detailStatus option[value="Needs discussion"] { background: var(--status-discussion-bg); color: var(--status-discussion-text); }
+  #detailStatus option[value="Ready to plan"] { background: var(--ready-bg); color: var(--ready-text); }
+  #detailStatus option[value="Confirmed"] { background: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+  #detailStatus { font-weight: 750; }
+  #detailStatus[data-status="Not reviewed"] { background: var(--status-review-bg); color: var(--status-review-text); }
+  #detailStatus[data-status="Needs discussion"] { background: var(--status-discussion-bg); color: var(--status-discussion-text); }
+  #detailStatus[data-status="Ready to plan"] { background: var(--ready-bg); color: var(--ready-text); }
+  #detailStatus[data-status="Confirmed"] { background: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+
+  .notes-cell {
+    min-width: 260px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .notes-cell.has-notes {
+    color: var(--text);
+  }
+
+  #eventTable tbody tr:hover { background: transparent; }
+  #eventTable tbody tr { cursor: default; }
+  .event-details-link { border: 0; background: transparent; color: var(--accent); font-weight: 750; font-size: 12px; padding: 0; cursor: pointer; text-align: left; white-space: nowrap; }
+  .event-details-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .event-details-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .edit-note {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 750;
+    font-size: 12px;
+    padding: 0;
+    margin-top: 5px;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 42px;
+  }
+
+  /* Summary drawers reuse the event-detail drawer geometry and scroll behavior. */
+  #summaryView.summary-drawer {
+    position: fixed; top: 0; right: 0; width: min(560px, 100vw);
+    height: 100vh; height: 100dvh; z-index: 5;
+    padding: 0; display: flex; flex-direction: column;
+    background: var(--panel); border-left: 1px solid var(--border);
+    box-shadow: -15px 0 40px rgba(0,0,0,.18);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s;
+    overflow: hidden;
+  }
+  #summaryView.summary-drawer.open { transform: translateX(0); visibility: visible; }
+  #summaryView.summary-drawer .summary-shell { border: 0; border-radius: 0; box-shadow: none; }
+  #summaryView.summary-drawer .summary-heading { padding: 22px 24px; }
+  #summaryView.summary-drawer .summary-table { min-width: 880px; }
+  #summaryView.summary-drawer .summary-scroll { overflow: auto; }
+  #summaryView.summary-total-only .summary-heading .breadcrumb { display: none; }
+  /* Total Events only: make the table fill the scrollport up to its scrollbar.
+     The table and its cells share one fixed column grid at every width. */
+  #summaryView.summary-total-only .summary-scroll { width: 100%; min-width: 0; padding-right: 0; box-sizing: border-box; }
+  #summaryView.summary-total-only .summary-table { width: 100%; min-width: 0; max-width: 100%; table-layout: fixed; margin: 0; box-sizing: border-box; }
+  #summaryView.summary-total-only .summary-table th,
+  #summaryView.summary-total-only .summary-table td { box-sizing: border-box; min-width: 0; }
+  #summaryView.summary-total-only .summary-table td:last-child .event-details-link { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+  #summaryView.summary-total-only .summary-table th:first-child,
+  #summaryView.summary-total-only .summary-table td:first-child { width: 55%; overflow-wrap: anywhere; }
+  #summaryView.summary-total-only .summary-table th:nth-child(2),
+  #summaryView.summary-total-only .summary-table td:nth-child(2) { width: 27%; overflow-wrap: anywhere; }
+  #summaryView.summary-total-only .summary-table th:last-child,
+  #summaryView.summary-total-only .summary-table td:last-child { width: 18%; }
+  /* Resources Requested only: size the two-column table to the available
+     scrollport width instead of inheriting the shared 880px minimum. */
+  #summaryView.summary-resources-simple .summary-scroll {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #summaryView.summary-resources-simple .summary-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    table-layout: fixed;
+    box-sizing: border-box;
+    margin: 0;
+  }
+  #summaryView.summary-resources-simple .summary-table :is(th, td) {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #summaryView.summary-resources-simple .summary-table :is(th, td):first-child {
+    width: 72%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #summaryView.summary-resources-simple .summary-table :is(th, td):last-child {
+    width: 28%;
+    text-align: right;
+  }
+  #summaryView.summary-resources-simple .summary-table th:last-child {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  /* Data Issues only: share one full-width column grid across header and rows.
+     The scrollport owns the scrollbar; the table never extends beneath it. */
+  #summaryView.summary-issues-simple .summary-scroll {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-right: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #summaryView.summary-issues-simple .summary-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    table-layout: fixed;
+  }
+  #summaryView.summary-issues-simple .summary-table :is(th, td) {
+    box-sizing: border-box;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #summaryView.summary-issues-simple .summary-table :is(th, td):nth-child(1) { width: 33%; }
+  #summaryView.summary-issues-simple .summary-table :is(th, td):nth-child(2) { width: 22%; }
+  #summaryView.summary-issues-simple .summary-table :is(th, td):nth-child(3) { width: 25%; }
+  #summaryView.summary-issues-simple .summary-table :is(th, td):nth-child(4) { width: 20%; }
+  /* Use one identical responsive grid for the issue header and every row.
+     A native table's intrinsic column sizing can leave the rendered rows
+     narrower than its 100%-wide wrapper, so size the rows themselves. */
+  #summaryView.summary-issues-simple .summary-shell,
+  #summaryView.summary-issues-simple .summary-scroll {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #summaryView.summary-issues-simple .summary-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #summaryView.summary-issues-simple .summary-table thead,
+  #summaryView.summary-issues-simple .summary-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #summaryView.summary-issues-simple .summary-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #summaryView.summary-issues-simple .summary-table :is(th, td) {
+    width: auto !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+  #summaryView.summary-issues-simple .summary-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+  #summaryView.summary-issues-simple .summary-table .event-details-link {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Data Issues: fix the underlying width constraint. The global table
+     min-width and forced block/grid table layout are not appropriate for
+     this compact drawer. Let the scrollport determine its own client width,
+     including the space consumed by a scrollbar only when one exists. */
+  #summaryView.summary-issues-simple .summary-scroll {
+    scrollbar-gutter: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-inline: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  #summaryView.summary-issues-simple .summary-table {
+    display: table;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    table-layout: fixed;
+    margin: 0;
+  }
+  #summaryView.summary-issues-simple .summary-table thead {
+    display: table-header-group;
+    width: auto;
+  }
+  #summaryView.summary-issues-simple .summary-table tbody {
+    display: table-row-group;
+    width: auto;
+  }
+  #summaryView.summary-issues-simple .summary-table tr {
+    display: table-row;
+    width: auto;
+  }
+  #summaryView.summary-issues-simple .summary-table :is(th, td) {
+    display: table-cell;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #summaryView.summary-issues-simple .summary-table td[colspan] {
+    display: table-cell;
+  }
+
+
+  #summaryView.summary-total-only .summary-controls,
+  #summaryView.summary-discussion-only .summary-controls,
+  #summaryView.summary-resources-simple .summary-controls,
+  #summaryView.summary-issues-simple .summary-controls { display: none !important; }
+  #summaryView.summary-total-only .summary-sort-heading,
+  #summaryView.summary-discussion-only .summary-sort-heading,
+  #summaryView.summary-resources-simple .summary-sort-heading,
+  #summaryView.summary-issues-simple .summary-sort-heading { cursor: default; pointer-events: none; }
+  #summaryView.summary-total-only .summary-sort-heading:hover,
+  #summaryView.summary-discussion-only .summary-sort-heading:hover,
+  #summaryView.summary-resources-simple .summary-sort-heading:hover,
+  #summaryView.summary-issues-simple .summary-sort-heading:hover { color: inherit; }
+  #summaryView.summary-drawer .summary-filter-row { flex-wrap: wrap; }
+  #summaryView.summary-drawer .summary-back { flex-shrink: 0; }
+  .app.summary-open main { overflow: hidden; }
+  .app.summary-open main > .content { display: block; }
+  .app.summary-open aside { overflow-y: auto; }
+  @media (max-width: 560px) {
+    #summaryView.summary-drawer { padding: 0; }
+    #summaryView.summary-drawer .summary-heading { padding: 14px; }
+    #summaryView.summary-drawer .summary-back { font-size: 12px; }
+  }
+  .detail-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    transform: translateX(100%);
+    width: min(560px, 100vw);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    box-shadow: -15px 0 40px rgba(0,0,0,.18);
+    z-index: 5;
+    transition: transform .25s ease;
+  }
+
+  .detail-panel.open {
+    transform: translateX(0);
+  }
+
+  .detail-header {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 22px 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .detail-header h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .detail-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 23px 24px 40px;
+  }
+
+  .detail-section {
+    margin-bottom: 25px;
+  }
+
+  .detail-section h3 {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin: 0 0 12px;
+  }
+
+  /* Keep the four primary Event Details section headings theme-aware. */
+  body:not([data-theme="dark"]) .detail-body > .detail-section:nth-of-type(-n+4) > h3 {
+    color: #000000;
+  }
+  body[data-theme="dark"] .detail-body > .detail-section:nth-of-type(-n+4) > h3 {
+    color: var(--text);
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+  }
+
+  .detail-item {
+    background: var(--panel-soft);
+    border-radius: 10px;
+    padding: 11px;
+  }
+
+  .detail-item label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .detail-item strong {
+    font-size: 13px;
+  }
+
+  .detail-issues-list { display: grid; gap: 9px; }
+  .detail-issue-card {
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--status-discussion-bg);
+    border-radius: 9px;
+    padding: 11px 13px;
+    min-width: 0;
+  }
+  .detail-issue-card strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+  }
+  .detail-issue-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .detail-issues-empty {
+    color: var(--muted);
+    background: var(--panel-soft);
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .detail-body label.form-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 750;
+    margin: 12px 0 6px;
+  }
+
+  .detail-body textarea,
+  .detail-body input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 10px;
+    border-radius: 9px;
+    resize: vertical;
+    outline: none;
+  }
+
+  .detail-body textarea {
+    min-height: 88px;
+  }
+
+  .resource-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel-soft);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .resource-card strong {
+    font-size: 13px;
+  }
+
+  .resource-card span {
+    color: var(--accent);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .technical {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+    background: var(--panel-soft);
+    border-radius: 10px;
+    padding: 13px;
+  }
+
+  .technical b {
+    color: var(--text);
+  }
+
+  .save-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+  }
+
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    background: var(--text);
+    color: var(--panel);
+    padding: 12px 15px;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    transform: translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    z-index: 10;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Keep the original Event Planning dashboard visible beneath every drawer.
+     Only the active drawer scrolls; the dashboard retains its scroll position. */
+  .app.summary-open main,
+  .app.details-open main {
+    overflow: hidden;
+  }
+  .app.summary-open main { display: block; }
+  .app.summary-open main > .content { display: block; }
+  .app.summary-open main > header { display: flex; }
+  /* Preserve the existing right-side drawer geometry and transitions. */
+  #summaryView.summary-drawer.open { display: flex; }
+  /* Never show the redundant Events filter in either event summary. */
+  #summaryView .summary-event-filter { display: none !important; }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 24, 28, .35);
+    z-index: 4;
+    display: none;
+  }
+
+  .overlay.show { display: block; }
+
+
+  .app.details-open main { overflow: hidden; }
+  .app.details-open aside { overflow-y: auto; }
+  /* Compact multi-select menus retain the original toolbar styling. */
+  .multi-filter { position: relative; min-width: 175px; }
+  .filter-trigger { width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 9px; padding: 10px 34px 10px 11px; position: relative; }
+  .filter-trigger.is-placeholder { color: var(--muted); }
+  /* Shared filter-chevron sizing: no change to the trigger height or unrelated arrows. */
+  .filter-trigger::after { content: "▾"; position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font-size: 19px; line-height: 1; pointer-events: none; }
+  .filter-trigger:focus-visible, .filter-menu button:focus-visible, .filter-option:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .filter-menu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 3; min-width: 220px; max-width: min(300px, 75vw); max-height: 290px; overflow-y: auto; padding: 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); color: var(--text); }
+  .filter-menu[hidden] { display: none; }
+  .filter-actions { display: flex; justify-content: space-between; gap: 10px; padding: 3px 5px 9px; border-bottom: 1px solid var(--border); }
+  .filter-actions button { background: transparent; border: 0; color: var(--accent); padding: 4px; }
+  .filter-options { padding-top: 6px; }
+  .filter-option { display: flex; gap: 9px; align-items: center; padding: 8px 6px; border-radius: 6px; cursor: pointer; }
+  .filter-option:hover { background: var(--accent-soft); }
+  .filter-option input { accent-color: var(--accent); }
+
+  /* Location options in summary drawers: uniform rows with centered selection indicators. */
+  #summaryView.summary-location-filter #summaryFilter .filter-options {
+    display: flex; flex-direction: column; gap: 2px; padding-top: 6px;
+  }
+  #summaryView.summary-location-filter #summaryFilter .filter-option {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr);
+    align-items: center; column-gap: 10px; min-height: 38px;
+    padding: 9px 8px; line-height: 20px; box-sizing: border-box;
+    overflow-wrap: anywhere; white-space: normal;
+  }
+  #summaryView.summary-location-filter #summaryFilter .filter-option input {
+    width: 16px; height: 16px; margin: 0; flex-shrink: 0;
+    align-self: center;
+  }
+
+  /* Data Issues options: consistent rows and vertically centered indicators. */
+  #summaryView.summary-issues-filter #summaryFilter .filter-options { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+  #summaryView.summary-issues-filter #summaryFilter .filter-option { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 38px; padding: 9px 8px; line-height: 20px; box-sizing: border-box; overflow-wrap: anywhere; white-space: normal; }
+  #summaryView.summary-issues-filter #summaryFilter .filter-option input { width: 16px; height: 16px; margin: 0; align-self: center; }
+  #summaryView .summary-event-filter[hidden] { display: none; }
+  /* Summary event filter uses the same text colors and spacing as Location. */
+  #summaryView .summary-event-filter .filter-options { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+  #summaryView .summary-event-filter .filter-option { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 38px; padding: 9px 8px; line-height: 20px; box-sizing: border-box; overflow-wrap: anywhere; white-space: normal; }
+  #summaryView .summary-event-filter .filter-option input { width: 16px; height: 16px; margin: 0; align-self: center; }
+  /* Resource Summary only: consistent checkbox rows, including wrapped names. */
+  #summaryView.resource-summary-active #summaryFilter .filter-options { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
+  #summaryView.resource-summary-active #summaryFilter .filter-option { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; column-gap: 10px; min-height: 38px; padding: 9px 8px; line-height: 20px; box-sizing: border-box; overflow-wrap: anywhere; }
+  #summaryView.resource-summary-active #summaryFilter .filter-option input { width: 16px; height: 16px; margin: 2px 0 0; flex-shrink: 0; }
+
+  /* Summary detail workspace uses the same fixed shell and independently scrolling main region. */
+  .metric[role="button"] { cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .metric[role="button"]:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .metric[role="button"]:focus-visible, .summary-back:focus-visible, .summary-table button:focus-visible, .summary-controls :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* Summary views are fixed overlays appended to body, not replacement pages.
+     Keep the existing dashboard in its normal layout underneath. */
+  .app.summary-open main { overflow: hidden; display: block; }
+  .app.summary-open main > header { display: flex; }
+  .app.summary-open main > .content { display: block; }
+  #summaryView { display: none; min-height: 0; flex: 1 1 auto; padding: 22px 34px; overflow: hidden; }
+  .app.summary-open #summaryView { display: flex; flex-direction: column; }
+  .summary-shell { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+  .summary-heading { flex: 0 0 auto; padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .summary-heading h2 { margin: 0 0 5px; font-size: 20px; }
+  /* Summary drawer heading: keep the return action beside the title, with
+     the subtitle on its own wrapping line. No changes to button styling. */
+  #summaryView .summary-heading-copy { min-width: 0; width: 100%; }
+  #summaryView .summary-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; min-width: 0; margin: 0 0 7px; }
+  #summaryView .summary-title-row h2 { min-width: 0; max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+  #summaryView .summary-title-row { margin-bottom: 0; }
+  #summaryView .summary-title-row .summary-back { flex: 0 0 auto; margin-left: auto; }
+  #summaryView .summary-title-row .summary-back { display: grid; place-items: center; padding: 0; height: 40px; line-height: 1; }
+  #summaryView .summary-heading-copy > p { max-width: 100%; overflow-wrap: break-word; white-space: normal; line-height: 1.5; }
+
+  .summary-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+  .summary-controls { display: flex; flex-direction: column; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); min-width: 0; }
+  .summary-search-row { position: relative; width: 100%; min-width: 0; }
+  .summary-search-row .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  .summary-search-row .search-icon svg { display: block; }
+  .summary-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+  .summary-filter-row select[hidden] { display: none; }
+  .search input::placeholder, .summary-controls input::placeholder { color: var(--muted); opacity: 1; }
+  .summary-controls input { display: block; width: 100%; min-width: 0; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 9px; padding: 10px 12px 10px 44px; }
+  .summary-controls select { flex: 0 1 190px; min-width: 130px; }
+  .summary-multi-filter { flex: 0 1 190px; }
+  .summary-multi-filter .filter-menu { z-index: 30; }
+  .summary-scroll { min-height: 0; min-width: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
+  .summary-table { min-width: 880px; }
+  .summary-table th { position: sticky; top: 0; z-index: 1; }
+  .summary-table .summary-sort-heading { color: inherit; text-decoration: none; cursor: pointer; }
+  .summary-table .summary-sort-heading:hover { color: var(--accent); }
+  .summary-table .summary-sort-heading:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .summary-table button { background: transparent; border: 0; padding: 0; color: var(--accent); text-align: left; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+  .summary-table .status-pill { display: inline-block; border-radius: 7px; padding: 6px 9px; font-weight: 750; white-space: nowrap; }
+  .status-pill[data-status="Not reviewed"] { background: var(--status-review-bg); color: var(--status-review-text); }
+  .status-pill[data-status="Needs discussion"] { background: var(--status-discussion-bg); color: var(--status-discussion-text); }
+  .status-pill[data-status="Ready to plan"] { background: var(--ready-bg); color: var(--ready-text); }
+  .status-pill[data-status="Confirmed"] { background: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+  .summary-foot { padding: 12px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+  @media (max-width: 560px) {
+    .toolbar-filter-row > .multi-filter { flex: 1 1 135px; min-width: 0; }
+    .toolbar-filter-row > .multi-filter .filter-trigger { width: 100%; }
+    .summary-filter-row select { flex: 1 1 135px; min-width: 0; }
+  }
+  @media (max-width: 900px) { #summaryView { padding: 14px 18px; } }
+  @media (max-width: 560px) { #summaryView { padding: 8px; } .summary-heading { padding: 12px; } .summary-controls { padding: 10px; } }
+  @media (max-width: 900px) {
+    .app { --sidebar-width: 190px; }
+    aside { padding: 18px 10px; }
+    .brand { padding: 0 4px; gap: 7px; }
+    .brand-mark { width: 34px; height: 34px; flex-shrink: 0; }
+    .brand strong { font-size: 12px; }
+    .brand span { font-size: 10px; }
+    .nav-button { padding: 10px 7px; font-size: 12px; }
+    header { padding: 0 18px; }
+    .content { padding: 22px 18px 35px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .intro { align-items: start; flex-direction: column; }
+  }
+
+  @media (max-width: 560px) {
+    .app { --sidebar-width: 64px; }
+    aside { padding: 12px 6px; }
+    .brand { justify-content: center; padding: 0; }
+    .brand-copy, .nav-label, .sidebar-bottom { display: none; }
+    .sidebar-top { flex-direction: column-reverse; }
+    .sidebar-toggle { width: 38px; }
+    .nav-button { justify-content: center; font-size: 18px; padding: 10px 2px; }
+    .app:not(.sidebar-collapsed) .sidebar-toggle { opacity: 1; }
+    header { padding: 0 10px; }
+    .content { padding: 14px 10px 24px; }
+    .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric { padding: 13px; }
+    .metric-value { font-size: 22px; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Dedicated Resource Summary page: reuse the dashboard's workspace styling. */
+
+  /* Dedicated Issues to Review workspace; dashboard summary drawers are unchanged. */
+  #issuesPage { display: none; }
+  .app.issues-page-active main > .content { display: none; }
+  .app.issues-page-active #issuesPage { display: block; }
+  /* Issues to Review: size the actual table and its rows to the scrollport.
+     The global 960px table minimum and the reserved gutter previously left
+     the issue rows short of the available right boundary. */
+  #issuesPage .workspace { min-width: 0; width: 100%; box-sizing: border-box; }
+  #issuesPage .table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    scrollbar-gutter: auto;
+    overflow-x: auto;
+  }
+  #issuesPage .table-wrap > table {
+    display: table;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  #issuesPage .table-wrap > table :is(th, td) {
+    box-sizing: border-box;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  /* Shared header/body column proportions for the six displayed columns. */
+  #issuesPage .table-wrap > table :is(th, td):nth-child(1) { width: 18%; }
+  #issuesPage .table-wrap > table :is(th, td):nth-child(2) { width: 17%; }
+  #issuesPage .table-wrap > table :is(th, td):nth-child(3) { width: 21%; }
+  #issuesPage .table-wrap > table :is(th, td):nth-child(4) { width: 11%; }
+  #issuesPage .table-wrap > table :is(th, td):nth-child(5) { width: 15%; }
+  #issuesPage .table-wrap > table :is(th, td):nth-child(6) { width: 18%; }
+  #issuesPage .issue-description { min-width: 0; max-width: none; white-space: normal; }
+  #issuesPage .table-wrap .event-details-link { max-width: 100%; white-space: normal; }
+  @media (max-width: 1000px) {
+    #issuesPage .table-wrap > table { min-width: 900px; }
+  }
+  #issuesPage td { vertical-align: middle; overflow-wrap: anywhere; }
+  /* Main Issues to Review list: emphasize event titles only. */
+  #issuesPage #issuePageRows > tr > td:first-child { font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+  #issuesPage .issue-description { min-width: 0; max-width: none; white-space: normal; }
+  #issuesPage .issue-event-link { color: var(--accent); background: transparent; border: 0; padding: 0; text-align: left; font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
+  #issuesPage .issue-event-link:focus-visible, #issuesPage select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #issuesPage .issue-review-select { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 8px 10px; min-width: 136px; font: inherit; }
+  #issuesPage .issue-review-select[data-status="Resolved"] { border-color: #5ca888; }
+  #issuesPage .issue-review-select[data-status="In Progress"] { border-color: #c5a15e; }
+  #issuesPage .issue-review-select[data-status="Not Reviewed"] { border-color: #c58b8b; }
+  #issuesPage .issue-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+  #issuesPage .issue-metric { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; }
+  #issuesPage .issue-metric span { display: block; color: #ffffff; font-size: 13px; }
+  #issuesPage .issue-metric strong { display: block; margin-top: 7px; font-size: 25px; color: #ffffff; }
+  /* Match the Upload EMS File button in both themes without changing its styling. */
+  #issuesPage .issue-metric { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+  #issuesPage .issue-metric[role="button"]:hover { filter: brightness(.94); }
+  #issuesPage .issue-page-count { padding: 12px 17px; color: var(--muted); border-top: 1px solid var(--border); font-size: 13px; }
+  #issuesPage .issue-filter-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  #issuesPage #clearIssuePageFilters { flex: 0 0 auto; }
+  #issuesPage .issue-filter-row .multi-filter { min-width: 160px; }
+  #issuesPage .issue-filter-row .filter-option { display: grid; grid-template-columns: 16px minmax(0,1fr); gap: 10px; align-items: center; min-height: 36px; padding: 8px; overflow-wrap: anywhere; }
+  #issuesPage .issue-filter-row .filter-option input { margin: 0; width: 16px; height: 16px; }
+  @media (max-width: 700px) { #issuesPage .issue-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+  #resourcePage { display: none; }
+  .app.resource-page-active main > .content { display: none; }
+  .app.resource-page-active #resourcePage { display: block; }
+  .resource-page-intro { margin-bottom: 22px; }
+  .resource-page-intro h2 { margin: 0 0 7px; font-size: 23px; }
+  .resource-page-intro p { color: var(--muted); margin: 0; line-height: 1.5; }
+  #resourcePage .table-wrap { max-width: 100%; }
+  /* Let Resource Summary headings and rows share the entire workspace width. */
+  #resourcePage .workspace, #resourcePage .table-wrap { min-width: 0; width: 100%; box-sizing: border-box; }
+  /* Resource table uses the entire available workspace width; columns share one sizing model. */
+  /* Resource rows share their table's scrollport width; no permanently reserved
+     gutter when the wrapper has no vertical scrollbar. */
+  #resourcePage .table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    scrollbar-gutter: auto;
+    overflow-x: auto;
+  }
+  #resourcePage .table-wrap > table {
+    display: table;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  /* Preserve readable columns on genuinely narrow screens only. */
+  @media (max-width: 760px) {
+    #resourcePage .table-wrap > table { min-width: 680px; }
+  }
+  #resourcePage .table-wrap > table thead,
+  #resourcePage .table-wrap > table tbody { width: auto; }
+  #resourcePage .table-wrap > table tr { display: table-row; }
+  #resourcePage .table-wrap > table th,
+  #resourcePage .table-wrap > table td { display: table-cell; }
+
+  /* Four equal Resource Summary columns: one shared table layout for headers and rows. */
+  #resourcePage .table-wrap > table :is(th, td):nth-child(1),
+  #resourcePage .table-wrap > table :is(th, td):nth-child(2),
+  #resourcePage .table-wrap > table :is(th, td):nth-child(3),
+  #resourcePage .table-wrap > table :is(th, td):nth-child(4) { width: 25%; }
+  #resourcePage .table-wrap > table th, #resourcePage .table-wrap > table td { box-sizing: border-box; overflow-wrap: anywhere; }
+  #resourcePage .table-wrap > table th { white-space: normal; }
+  /* Resource Summary: center both numeric headers, sort controls, and values
+     using their shared table-cell widths and padding. */
+  #resourcePage .table-wrap > table :is(th, td):nth-child(2),
+  #resourcePage .table-wrap > table :is(th, td):nth-child(3) {
+    text-align: center;
+  }
+  #resourcePage .table-wrap > table thead th:nth-child(2) > .resource-sort,
+  #resourcePage .table-wrap > table thead th:nth-child(3) > .resource-sort {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  #resourcePage .table-wrap > table td { white-space: normal; }
+  #resourcePage .table-wrap > table .resource-view-events-label { max-width: 100%; flex-wrap: wrap; }
+  /* Align the Resource Summary Details heading and every View Events action
+     against the same right-hand cell padding, within the table scrollport. */
+  #resourcePage .table-wrap > table :is(th, td):nth-child(4) {
+    text-align: right;
+  }
+  #resourcePage .table-wrap > table td:nth-child(4) .resource-view-events-label {
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    text-align: right;
+  }
+
+  #resourcePage .resource-breakdown table { min-width: 750px; }
+  #resourcePage .resource-breakdown td { background: var(--panel-soft); }
+  /* Only event rows inside expanded View Events sections receive a darker hover. */
+  #resourcePage .resource-breakdown tbody tr td {
+    transition: background-color .18s ease;
+  }
+  #resourcePage .resource-breakdown tbody tr:hover td {
+    background-color: #d2dfe1;
+  }
+  body[data-theme="dark"] #resourcePage .resource-breakdown tbody tr:hover td {
+    background-color: #365359;
+  }
+
+  #resourcePage .resource-breakdown { padding: 10px 12px 16px; }
+  #resourcePage .resource-breakdown table { width: 100%; }
+  /* Match the existing Open event details arrow without changing its button. */
+  #resourcePage .resource-view-events-label { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 750; }
+  #resourcePage .resource-view-events-arrow { color: var(--accent); font: inherit; line-height: 1; font-weight: 650; }
+  #resourcePage .resource-row { cursor: pointer; }
+  #resourcePage .resource-row:hover { background: var(--panel-soft); }
+  #resourcePage .resource-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  #resourcePage .resource-sort { border: 0; background: transparent; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; padding: 0; }
+  #resourcePage .resource-sort:focus-visible, #resourcePage .resource-event-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  #resourcePage .resource-event-open { color: var(--accent); background: transparent; border: 0; cursor: pointer; text-decoration: underline; font: inherit; text-align: left; }
+  /* Resource Summary: replace the two adjacent dividers with a single
+     search-colored summary bar, aligned to the search field's inner edges. */
+  #resourcePage .toolbar { border-bottom: 0; }
+  #resourcePage .resource-count {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: calc(100% - 34px);
+    min-height: 44px;
+    margin: 0 17px 14px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  #resourcePage .resource-location-filter .filter-menu { max-height: min(340px, 55vh); overflow-y: auto; }
+  #resourcePage .resource-location-filter .filter-option { display: grid; grid-template-columns: 16px minmax(0,1fr); align-items: center; gap: 10px; min-height: 38px; padding: 8px; overflow-wrap: anywhere; }
+  #resourcePage .resource-location-filter .filter-option input { width: 16px; height: 16px; margin: 0; }
+  #resourcePage #resourcePageTypeFilter .filter-menu { max-height: min(340px, 55vh); overflow-y: auto; }
+  #resourcePage #resourcePageTypeFilter .filter-option { align-items: center; }
+  #resourcePage .resource-type-empty { padding: 10px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  @media (max-width: 650px) { #resourcePage .toolbar-filter-row { flex-wrap: wrap; } }
+
+  /* Issues to Review summaries reuse the existing fixed summary-drawer design. */
+  #issueSummaryDrawer.summary-drawer { position: fixed; top: 0; right: 0; width: min(560px,100vw); height: 100vh; height: 100dvh; z-index: 5; display: flex; flex-direction: column; padding: 0; background: var(--panel); border-left: 1px solid var(--border); box-shadow: -15px 0 40px rgba(0,0,0,.18); transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility .25s; overflow: hidden; }
+  #issueSummaryDrawer.summary-drawer.open { transform: translateX(0); visibility: visible; }
+  #issueSummaryDrawer .summary-shell { border: 0; border-radius: 0; box-shadow: none; }
+  #issueSummaryDrawer .summary-heading { padding: 22px 24px; }
+  #issueSummaryDrawer .summary-heading-copy { width: 100%; min-width: 0; }
+  #issueSummaryDrawer .summary-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 7px; }
+  #issueSummaryDrawer .summary-title-row h2 { min-width: 0; overflow-wrap: anywhere; margin: 0; }
+  #issueSummaryDrawer .summary-back { margin-left: auto; flex-shrink: 0; }
+  #issueSummaryDrawer .summary-heading p { overflow-wrap: anywhere; }
+  #issueSummaryDrawer .summary-table { min-width: 840px; }
+  #issueSummaryDrawer .summary-scroll { flex: 0 1 auto; max-height: 100%; overflow: auto; }
+  #issueSummaryDrawer .summary-shell { justify-content: flex-start; }
+  #issueSummaryDrawer .summary-foot { flex-shrink: 0; }
+  #issueSummaryDrawer td { overflow-wrap: anywhere; white-space: normal; }
+  #issueSummaryDrawer .issue-event-link { cursor: pointer; }
+  #issuesPage .issue-metric[role="button"] { cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  #issuesPage .issue-metric[role="button"]:hover { transform: translateY(-2px); border-color: var(--accent); }
+  #issuesPage .issue-metric[role="button"]:focus-visible, #issueSummaryDrawer :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 700px) { #issueSummaryDrawer .summary-heading { padding: 14px; } #issueSummaryDrawer .summary-back { font-size: 12px; } }
+
+  /* Resource event drawer: shared right-side drawer geometry, with content-sized scrolling. */
+  #resourceEventsDrawer.summary-drawer { position:fixed; top:0; right:0; z-index:5; width:min(560px,100vw); height:100dvh; max-height:100vh; display:flex; flex-direction:column; overflow:hidden; background:var(--panel); border-left:1px solid var(--border); box-shadow:-15px 0 40px rgba(0,0,0,.18); transform:translateX(100%); visibility:hidden; transition:transform .25s ease,visibility .25s; }
+  #resourceEventsDrawer.summary-drawer.open { transform:translateX(0); visibility:visible; }
+  #resourceEventsDrawer .summary-shell { border:0; border-radius:0; box-shadow:none; justify-content:flex-start; min-height:0; }
+  #resourceEventsDrawer .summary-heading { padding:22px 24px; }
+  #resourceEventsDrawer .summary-heading-copy { width:100%; min-width:0; }
+  #resourceEventsDrawer .summary-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; width:100%; }
+  #resourceEventsDrawer .summary-title-row h2 { min-width:0; overflow-wrap:anywhere; }
+  #resourceEventsDrawer #resourceEventsBack { margin-left:auto; flex:0 0 40px; display:grid; place-items:center; height:40px; padding:0; line-height:1; cursor:pointer; }
+  #resourceEventsDrawer .summary-heading p { overflow-wrap:anywhere; }
+  #resourceEventsDrawer .summary-scroll { flex:0 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; }
+  #resourceEventsDrawer .summary-table { min-width:740px; }
+  #resourceEventsDrawer .summary-table td { white-space:normal; overflow-wrap:anywhere; }
+  #resourceEventsDrawer .resource-event-open { color:var(--accent); background:transparent; border:0; padding:0; cursor:pointer; text-decoration:underline; font:inherit; text-align:left; }
+  #resourceEventsDrawer :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #resourcePage .resource-row[role="button"] { cursor:pointer; }
+  @media(max-width:700px) { #resourceEventsDrawer .summary-heading { padding:14px; } }
+
+  /* Issue review status display and editing, sharing the Issues to Review palette. */
+  .detail-review-line { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; color:var(--text); font-size:0.9em; }
+  .detail-review-badge { display:inline-flex; align-items:center; border:1px solid var(--border); background:var(--panel); color:var(--text); border-radius:8px; padding:5px 10px; font-weight:650; }
+  .detail-review-badge[data-status="Resolved"] { border-color:#5ca888; }
+  .detail-review-badge[data-status="In Progress"] { border-color:#c5a15e; }
+  .detail-review-badge[data-status="Not Reviewed"] { border-color:#c58b8b; }
+  .detail-review-statuses { font-size:0.85em; color:var(--muted); margin-top:8px; }
+  .detail-review-select { border:1px solid var(--border); background:var(--panel); color:var(--text); border-radius:8px; padding:8px 10px; min-width:136px; max-width:100%; font:inherit; }
+  .detail-review-select[data-status="Resolved"] { border-color:#5ca888; }
+  .detail-review-select[data-status="In Progress"] { border-color:#c5a15e; }
+  .detail-review-select[data-status="Not Reviewed"] { border-color:#c58b8b; }
+  .detail-issue-card p { overflow-wrap:anywhere; }
+  #eventTable .reservation-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Calendar: isolated layout; all colors inherit the existing theme. */
+  #calendarPage { display:none; width:100%; box-sizing:border-box; }
+  .app.calendar-page-active main > .content { display:none; }
+  .app.calendar-page-active #calendarPage { display:block; }
+  .calendar-workspace { min-width:0; }
+  .calendar-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:18px; }
+  .calendar-top h2 { margin:0; font-size:21px; }
+  .calendar-hint { color:var(--muted); margin:5px 0 0; font-size:13px; }
+  .calendar-nav { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .calendar-nav .secondary-button { min-width:38px; }
+  .calendar-views { display:flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; }
+  .calendar-views button { background:var(--bg); border:0; border-right:1px solid var(--border); color:var(--text); padding:10px 13px; cursor:pointer; font:inherit; }
+  .calendar-views button:last-child { border-right:0; }
+  .calendar-views button[aria-pressed="true"] { background:var(--accent); color:var(--panel); font-weight:700; }
+  .calendar-grid-area { min-width:0; overflow:auto; max-height:max(340px, calc(100dvh - 245px)); border:1px solid var(--border); border-radius:11px; background:var(--panel); }
+
+  /* Monthly calendar expands with its 4-6 calendar weeks; only the page scrolls vertically. */
+  #calendarPage .calendar-grid-area.calendar-month-expanded {
+    max-height:none;
+    height:auto;
+    overflow-y:visible;
+    overflow-x:auto;
+  }
+  #calendarPage .calendar-month-expanded .calendar-month {
+    grid-auto-rows:auto;
+    align-items:stretch;
+  }
+  #calendarPage .calendar-month-expanded .calendar-month .calendar-day {
+    min-height:clamp(120px, 15dvh, 185px);
+  }
+  .calendar-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); min-width:690px; }
+  .calendar-weekday { position:sticky; top:0; z-index:2; padding:12px 6px; background:var(--panel); border-bottom:1px solid var(--border); text-align:center; color:var(--muted); font-weight:700; font-size:12px; }
+  /* Calendar viewport utilization: retain one internal scroll area and let short content fit naturally. */
+  @media (max-height:700px) {
+    #calendarPage .calendar-grid-area { max-height:max(260px, calc(100dvh - 235px)); }
+    #calendarPage .calendar-month .calendar-day { min-height:120px; }
+  }
+  /* Month-view weekday headings only: larger labels, theme-aware contrast. */
+  body:not([data-theme="dark"]) #calendarPage .calendar-month > .calendar-weekday { font-size:15px; color:#000000; }
+  body[data-theme="dark"] #calendarPage .calendar-month > .calendar-weekday { font-size:15px; color:var(--text); }
+  .calendar-day { min-height:clamp(120px, 16dvh, 200px); padding:8px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); min-width:0; }
+  .calendar-day.outside { opacity:.52; }
+  .calendar-day.today { box-shadow:inset 0 0 0 2px var(--accent); }
+  .calendar-date { background:transparent; border:0; color:var(--text); font-weight:700; cursor:pointer; margin-bottom:8px; }
+  .calendar-entry { display:block; width:100%; text-align:left; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; background:var(--panel-soft); color:var(--text); font:inherit; font-size:12px; padding:7px; margin:4px 0; cursor:pointer; overflow-wrap:anywhere; }
+  .calendar-entry:hover,.calendar-entry:focus-visible { outline:1px solid var(--accent); background:var(--bg); }
+  .calendar-entry small { display:block; color:var(--muted); margin-top:3px; }
+  .calendar-more { background:transparent; color:var(--accent); border:0; cursor:pointer; font-weight:700; }
+  .calendar-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); width:100%; min-width:0; }
+  /* Weekly view grows with its tallest day; the main page scrolls, not the week grid. */
+  #calendarPage .calendar-grid-area.calendar-week-expanded {
+    height:auto;
+    max-height:none;
+    overflow-y:visible;
+    overflow-x:hidden;
+  }
+  #calendarPage .calendar-grid-area.calendar-week-expanded > .calendar-week {
+    height:auto;
+    align-items:stretch;
+    grid-auto-rows:auto;
+  }
+  #calendarPage .calendar-grid-area.calendar-week-expanded .calendar-day {
+    height:auto;
+    min-height:clamp(150px, 24dvh, 260px);
+  }
+  /* Give quiet weeks a useful viewport-relative schedule area, while allowing busy
+     weeks to grow naturally. The single grid row stretches all seven days equally. */
+  #calendarPage .calendar-grid-area.calendar-week-expanded > .calendar-week {
+    min-height:clamp(360px, 55dvh, 640px);
+    align-items:stretch;
+  }
+  #calendarPage .calendar-grid-area.calendar-week-expanded .calendar-day {
+    align-self:stretch;
+    box-sizing:border-box;
+  }
+  @media (max-height:650px) {
+    #calendarPage .calendar-grid-area.calendar-week-expanded > .calendar-week {
+      min-height:clamp(280px, 48dvh, 420px);
+    }
+  }
+  /* Weekly view: all seven columns share the scrollport width; only vertical overflow is needed. */
+  #calendarPage .calendar-grid-area:has(> .calendar-week):not(.calendar-week-expanded) { overflow-x:hidden; overflow-y:auto; }
+  #calendarPage .calendar-week > .calendar-day { min-width:0; overflow-wrap:anywhere; }
+  #calendarPage .calendar-week .calendar-date { max-width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere; }
+  #calendarPage .calendar-week .calendar-entry { width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  @media (max-width:1100px) {
+    #calendarPage .calendar-week > .calendar-day { padding:8px; }
+    #calendarPage .calendar-week .calendar-entry { padding:7px 6px; }
+    #calendarPage .calendar-week .calendar-date { padding:3px 2px; font-size:12px; }
+  }
+  @media (max-width:650px) {
+    #calendarPage .calendar-week > .calendar-day { padding:5px 3px; }
+    #calendarPage .calendar-week .calendar-entry { padding:5px 3px; font-size:11px; line-height:1.3; }
+    #calendarPage .calendar-week .calendar-entry small { font-size:10px; }
+    #calendarPage .calendar-week .calendar-date { font-size:11px; line-height:1.25; }
+  }
+  .calendar-week .calendar-day { min-height:150px; }
+  .calendar-hour { display:grid; grid-template-columns:75px minmax(0,1fr); border-bottom:1px solid var(--border); min-height:56px; }
+  .calendar-hour-label { color:var(--muted); padding:10px; border-right:1px solid var(--border); font-size:12px; }
+  .calendar-hour-events { display:flex; flex-wrap:wrap; gap:6px; padding:5px; }
+  .calendar-hour-events .calendar-entry { flex:1 1 180px; max-width:100%; margin:0; }
+  .calendar-unscheduled { margin-top:16px; }
+  .calendar-unscheduled h3 { margin:0 0 9px; font-size:15px; }
+  .calendar-unscheduled .calendar-entry { max-width:100%; }
+  .calendar-empty { padding:20px; color:var(--muted); }
+  #calendarPage .filter-option { display:grid; grid-template-columns:16px minmax(0,1fr); align-items:center; gap:10px; min-height:36px; padding:8px; overflow-wrap:anywhere; }
+  #calendarPage .filter-option input { margin:0; }
+  /* Shared calendar spacing: scoped to the calendar page, without changing other workspaces. */
+  #calendarPage .calendar-workspace { --cal-pad:12px; --cal-gap:8px; min-width:0; }
+  #calendarPage .calendar-top { column-gap:18px; row-gap:12px; }
+  #calendarPage .calendar-top > div:first-child { min-width:0; }
+  #calendarPage .calendar-top h2 { line-height:1.35; overflow-wrap:anywhere; }
+  #calendarPage .calendar-hint { line-height:1.5; }
+  #calendarPage .calendar-nav { gap:8px; }
+  #calendarPage .calendar-nav button { display:inline-flex; align-items:center; justify-content:center; line-height:1.25; }
+  #calendarPage .calendar-views button { min-height:38px; }
+  #calendarPage .toolbar { min-width:0; margin-bottom:16px; }
+  #calendarPage .toolbar-filter-row { row-gap:10px; column-gap:10px; align-items:center; }
+  #calendarPage .calendar-grid-area { min-width:0; box-sizing:border-box; }
+  #calendarPage .calendar-weekday { padding:12px 10px; line-height:1.4; }
+  #calendarPage .calendar-day { box-sizing:border-box; padding:var(--cal-pad); min-width:0; }
+  #calendarPage .calendar-date { display:inline-flex; align-items:center; justify-content:center; min-height:28px; padding:3px 5px; margin:0 0 9px; line-height:1.4; border-radius:5px; }
+  #calendarPage .calendar-entry { box-sizing:border-box; min-width:0; max-width:100%; padding:9px 10px; margin:0 0 var(--cal-gap); line-height:1.45; white-space:normal; overflow-wrap:anywhere; }
+  #calendarPage .calendar-entry strong, #calendarPage .calendar-entry small { overflow-wrap:anywhere; }
+  #calendarPage .calendar-entry small { line-height:1.45; margin-top:5px; }
+  #calendarPage .calendar-more { display:inline-flex; align-items:center; min-height:28px; padding:4px 6px; margin:2px 0 0; line-height:1.35; }
+  #calendarPage .calendar-week .calendar-day { padding:var(--cal-pad); }
+  #calendarPage .calendar-hour-label { padding:12px 10px; line-height:1.4; }
+  #calendarPage .calendar-hour-events { min-width:0; padding:8px 10px; gap:8px; align-content:start; }
+  #calendarPage .calendar-hour-events .calendar-entry { margin:0; min-width:0; }
+  #calendarPage .calendar-empty { margin:0; padding:20px; line-height:1.5; }
+  #calendarPage .calendar-unscheduled { margin-top:18px; min-width:0; }
+  #calendarPage .calendar-unscheduled h3 { line-height:1.4; margin-bottom:10px; }
+  #calendarPage .calendar-unscheduled > .calendar-entry { margin-bottom:8px; }
+  @media(max-width:700px) {
+    #calendarPage .calendar-workspace { --cal-pad:9px; --cal-gap:6px; }
+    #calendarPage .calendar-nav { gap:6px; }
+    #calendarPage .calendar-weekday { padding:9px 6px; }
+    #calendarPage .calendar-entry { padding:8px; }
+    #calendarPage .calendar-hour-events { padding:7px; }
+  }
+  /* Keep compact weekly cell padding effective after shared calendar spacing rules. */
+  @media (max-width:1100px) { #calendarPage .calendar-week > .calendar-day { padding:8px; } }
+  @media (max-width:650px) { #calendarPage .calendar-week > .calendar-day { padding:5px 3px; } }
+  /* Calendar header and controls: shared spacing, no positional offsets. */
+  #calendarPage .calendar-workspace { --cal-control-gap:10px; --cal-heading-inset:12px; }
+  #calendarPage .calendar-top { box-sizing:border-box; padding:var(--cal-heading-inset); column-gap:18px; row-gap:12px; align-items:center; }
+  #calendarPage .calendar-top > div:first-child { min-width:0; flex:1 1 220px; }
+  #calendarPage #calendarRange { margin:0; line-height:1.35; }
+  #calendarPage .calendar-nav { min-width:0; gap:var(--cal-control-gap); justify-content:flex-end; align-items:center; }
+  #calendarPage .calendar-nav > button { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  #calendarPage .calendar-views { display:inline-flex; align-items:stretch; flex-shrink:0; }
+  #calendarPage .calendar-views button { display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+  #calendarPage .toolbar { box-sizing:border-box; min-width:0; }
+  #calendarPage .toolbar-filter-row { gap:var(--cal-control-gap); align-items:center; }
+  /* Calendar uses the overview search control and shared clear-button styles. */
+  #calendarPage .toolbar > .search { width:100%; flex:1 1 100%; }
+  #calendarPage .toolbar > .search input { box-sizing:border-box; width:100%; }
+  #calendarPage .toolbar > .search .search-icon svg { width:20px; height:20px; }
+  #calendarPage .calendar-nav #calendarPrev,
+  #calendarPage .calendar-nav #calendarNext { display:grid; place-items:center; padding:0; }
+  #calendarPage .calendar-nav #calendarPrev svg,
+  #calendarPage .calendar-nav #calendarNext svg { display:block; width:18px; height:18px; color:var(--text); }
+  #calendarPage .calendar-nav #calendarNext svg { transform:rotate(180deg); }
+  #calendarPage .calendar-grid-area { width:100%; min-width:0; }
+  @media(max-width:700px) {
+    #calendarPage .calendar-workspace { --cal-control-gap:7px; --cal-heading-inset:9px; }
+    #calendarPage .calendar-top { align-items:flex-start; }
+    #calendarPage .calendar-nav { width:100%; justify-content:flex-start; }
+  }
+  /* Align calendar header to the search field's actual edges (toolbar 17px inset). */
+  #calendarPage .calendar-top {
+    padding-inline:17px;
+    width:100%;
+    min-width:0;
+  }
+  #calendarPage .calendar-top > div:first-child { margin-inline:0; }
+  #calendarPage .calendar-nav { margin-left:auto; margin-right:0; }
+  @media(max-width:700px) {
+    #calendarPage .calendar-top { padding-inline:17px; }
+    #calendarPage .calendar-nav { margin-left:0; }
+  }
+  @media(max-width:700px) { .calendar-top { align-items:flex-start; } .calendar-nav { width:100%; } }
+
+
+  /* Calendar header controls: keep their right edge anchored while compressing
+     horizontal padding and gaps before allowing a second line. */
+  #calendarPage .calendar-workspace { container-type:inline-size; }
+  #calendarPage .calendar-top > div:first-child { min-width:0; }
+  #calendarPage .calendar-nav {
+    flex:0 1 auto;
+    min-width:0;
+    flex-wrap:nowrap;
+    justify-content:flex-end;
+    margin-left:auto;
+    margin-right:0;
+  }
+  #calendarPage .calendar-nav > button,
+  #calendarPage .calendar-views button {
+    box-sizing:border-box;
+    white-space:nowrap;
+  }
+  /* The arrow buttons retain their original height and icon dimensions. */
+  #calendarPage .calendar-nav #calendarPrev,
+  #calendarPage .calendar-nav #calendarNext { min-width:38px; }
+  @container (max-width:900px) {
+    #calendarPage .calendar-nav { gap:clamp(4px, .7cqw, 10px); }
+    #calendarPage .calendar-views button { padding-inline:clamp(6px, 1.1cqw, 13px); }
+  }
+  @container (max-width:690px) {
+    #calendarPage .calendar-top { column-gap:10px; }
+    #calendarPage .calendar-nav { gap:4px; }
+    #calendarPage .calendar-nav #calendarPrev,
+    #calendarPage .calendar-nav #calendarNext { min-width:34px; width:34px; }
+    #calendarPage .calendar-views button { padding-inline:6px; }
+  }
+  /* Wrap only when both the heading and compact controls cannot remain usable. */
+  @container (max-width:540px) {
+    #calendarPage .calendar-top { flex-wrap:wrap; }
+    #calendarPage .calendar-top > div:first-child { flex-basis:100%; }
+    #calendarPage .calendar-nav { width:100%; justify-content:flex-end; margin-left:auto; }
+  }
+
+
+  /* Calendar period arrows use the sidebar toggle's actual expanded and
+     collapsed dimensions/radius, without changing the sidebar itself. */
+  #calendarPage .calendar-nav #calendarPrev,
+  #calendarPage .calendar-nav #calendarNext {
+    box-sizing:border-box;
+    width:30px;
+    min-width:30px;
+    max-width:30px;
+    height:32px;
+    min-height:32px;
+    max-height:32px;
+    flex:0 0 30px;
+    border-radius:8px;
+    padding:0;
+    display:grid;
+    place-items:center;
+    line-height:1;
+  }
+  #calendarPage .calendar-nav #calendarPrev svg,
+  #calendarPage .calendar-nav #calendarNext svg {
+    display:block;
+    width:18px;
+    height:18px;
+    margin:0;
+    flex:none;
+  }
+  /* The sidebar toggle is 38px square in its collapsed and narrow layouts. */
+  .app.sidebar-collapsed #calendarPage .calendar-nav #calendarPrev,
+  .app.sidebar-collapsed #calendarPage .calendar-nav #calendarNext {
+    width:38px;
+    min-width:38px;
+    max-width:38px;
+    height:38px;
+    min-height:38px;
+    max-height:38px;
+    flex-basis:38px;
+  }
+  @media (max-width:560px) {
+    #calendarPage .calendar-nav #calendarPrev,
+    #calendarPage .calendar-nav #calendarNext {
+      width:38px;
+      min-width:38px;
+      max-width:38px;
+      height:38px;
+      min-height:38px;
+      max-height:38px;
+      flex-basis:38px;
+    }
+  }
+
+
+  /* Overview scheduling: four distinct EMS fields, responsive without affecting other tables. */
+  .table-wrap:has(#eventTable) { max-width:100%; overflow-x:auto; }
+  .table-wrap:has(#eventTable) > table { width:100%; min-width:1060px; table-layout:auto; }
+  .table-wrap:has(#eventTable) > table :is(th, td) { vertical-align:top; }
+  #eventTable .overview-schedule-cell { min-width:116px; max-width:175px; white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; line-height:1.45; }
+
+  /* Calendar header: move existing period arrows beside the live date heading. */
+  #calendarPage .calendar-top .calendar-heading { min-width:0; flex:1 1 220px; }
+  #calendarPage .calendar-heading-nav { display:flex; align-items:center; gap:10px; min-width:0; }
+  #calendarPage .calendar-heading-nav #calendarRange { flex:0 1 auto; min-width:0; margin:0; }
+  #calendarPage .calendar-heading-nav #calendarPrev,
+  #calendarPage .calendar-heading-nav #calendarNext {
+    box-sizing:border-box; width:30px; min-width:30px; max-width:30px;
+    height:32px; min-height:32px; max-height:32px; flex:0 0 30px;
+    border-radius:8px; padding:0; display:grid; place-items:center; line-height:1;
+  }
+  #calendarPage .calendar-heading-nav #calendarPrev svg,
+  #calendarPage .calendar-heading-nav #calendarNext svg {
+    display:block; width:18px; height:18px; margin:0; color:var(--text);
+  }
+  #calendarPage .calendar-heading-nav #calendarNext svg { transform:rotate(180deg); }
+  #calendarPage .calendar-heading .calendar-hint { margin-top:5px; }
+  .app.sidebar-collapsed #calendarPage .calendar-heading-nav #calendarPrev,
+  .app.sidebar-collapsed #calendarPage .calendar-heading-nav #calendarNext {
+    width:38px; min-width:38px; max-width:38px; height:38px; min-height:38px;
+    max-height:38px; flex-basis:38px;
+  }
+  @media(max-width:560px) {
+    #calendarPage .calendar-heading-nav { gap:7px; }
+    #calendarPage .calendar-heading-nav #calendarPrev,
+    #calendarPage .calendar-heading-nav #calendarNext {
+      width:38px; min-width:38px; max-width:38px; height:38px;
+      min-height:38px; max-height:38px; flex-basis:38px;
+    }
+  }
+  /* Balance the calendar header's top inset with the gap before search.
+     The existing 18px header-to-toolbar margin supplies the lower space;
+     avoid double-counting bottom padding. Horizontal insets are unchanged. */
+  #calendarPage .calendar-top {
+    padding-block:18px 0;
+    margin-bottom:18px;
+    align-items:center;
+  }
+  @media (max-width:700px) {
+    #calendarPage .calendar-top { padding-block:14px 0; margin-bottom:14px; }
+  }
+
+  /* Stable calendar heading track: arrow positions do not depend on label length. */
+  #calendarPage .calendar-heading-nav {
+    --calendar-period-width: 18rem;
+    display: grid;
+    grid-template-columns: max-content minmax(0, var(--calendar-period-width)) max-content;
+    align-items: center;
+    justify-content: start;
+    column-gap: 10px;
+    width: max-content;
+    max-width: 100%;
+  }
+  #calendarPage:has([data-calendar-view="month"][aria-pressed="true"]) .calendar-heading-nav { --calendar-period-width: 13rem; }
+  #calendarPage:has([data-calendar-view="week"][aria-pressed="true"]) .calendar-heading-nav { --calendar-period-width: 24rem; }
+  #calendarPage:has([data-calendar-view="day"][aria-pressed="true"]) .calendar-heading-nav { --calendar-period-width: 20rem; }
+  #calendarPage .calendar-heading-nav #calendarRange {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    text-align: center;
+    overflow-wrap: normal;
+    line-height: 1.35;
+  }
+  @media (max-width: 620px) {
+    #calendarPage .calendar-heading-nav { column-gap: 7px; }
+    #calendarPage:has([data-calendar-view="week"][aria-pressed="true"]) .calendar-heading-nav { --calendar-period-width: 18rem; }
+    #calendarPage:has([data-calendar-view="day"][aria-pressed="true"]) .calendar-heading-nav { --calendar-period-width: 16rem; }
+    #calendarPage .calendar-heading-nav #calendarRange { overflow-wrap: anywhere; }
+  }
+
+  /* Share the undated cards' horizontal inset with their heading and description. */
+  #calendarPage .calendar-unscheduled { --undated-inset:12px; }
+  #calendarPage .calendar-unscheduled > h3,
+  #calendarPage .calendar-unscheduled > .calendar-hint {
+    box-sizing:border-box;
+    margin-left:var(--undated-inset);
+    margin-right:var(--undated-inset);
+  }
+  #calendarPage .calendar-unscheduled > h3 { margin-bottom:8px; }
+  #calendarPage .calendar-unscheduled > .calendar-hint {
+    margin-top:0;
+    margin-bottom:14px;
+    overflow-wrap:anywhere;
+  }
+  @media (max-width:600px) {
+    #calendarPage .calendar-unscheduled { --undated-inset:8px; }
+  }
+
+  /* Only the first small label in an undated card is its location. */
+  #calendarPage .calendar-unscheduled > .calendar-undated-entry > small:first-of-type {
+    color:#000000;
+  }
+  body[data-theme="dark"] #calendarPage .calendar-unscheduled > .calendar-undated-entry > small:first-of-type {
+    color:var(--text);
+  }
+
+  /* Symmetric inset for undated event cards only; dated calendar entries are unaffected. */
+  #calendarPage .calendar-unscheduled > .calendar-undated-entry {
+    display:block;
+    box-sizing:border-box;
+    width:calc(100% - 24px);
+    max-width:calc(100% - 24px);
+    margin-left:12px;
+    margin-right:12px;
+  }
+  @media (max-width:600px) {
+    #calendarPage .calendar-unscheduled > .calendar-undated-entry {
+      width:calc(100% - 16px);
+      max-width:calc(100% - 16px);
+      margin-left:8px;
+      margin-right:8px;
+    }
+  }
+
+  /* Weekly view: a taller responsive seven-day schedule. The actual grid, not
+     only its border, fills the available height; busy weeks grow with content. */
+  #calendarPage .calendar-grid-area.calendar-week-expanded {
+    height: auto;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: visible;
+    box-sizing: border-box;
+  }
+  #calendarPage .calendar-grid-area.calendar-week-expanded > .calendar-week {
+    width: 100%;
+    min-height: clamp(540px, 82dvh, 900px);
+    height: auto;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  #calendarPage .calendar-grid-area.calendar-week-expanded .calendar-day {
+    height: auto;
+    min-height: 0;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
+  @media (max-height: 650px) {
+    #calendarPage .calendar-grid-area.calendar-week-expanded > .calendar-week {
+      min-height: clamp(380px, 70dvh, 540px);
+    }
+  }
+  /* Daily view: all 24 existing hourly rows define the visible calendar height.
+     The main page scrolls; the daily grid has no nested vertical scrollbar.
+     Week and Month keep their independent sizing and overflow rules. */
+  #calendarPage .calendar-grid-area.calendar-day-expanded {
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: visible;
+    box-sizing: border-box;
+  }
+  #calendarPage .calendar-grid-area.calendar-day-expanded > .calendar-hour {
+    min-height: 56px;
+    box-sizing: border-box;
+  }
+  /* Resource Summary View Events drawer: emphasize event titles only. */
+  #resourceEventsRows tr > td:first-child:not([colspan]) {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+/* Keep the Resources Requested summary footer below the table. */
+#summaryView.summary-resources-simple .summary-scroll {
+    flex: 0 1 auto;
+}
+
+#summaryView.summary-resources-simple .summary-foot {
+    flex-shrink: 0;
+}

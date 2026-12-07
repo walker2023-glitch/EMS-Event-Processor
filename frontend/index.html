@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EMS Event Planner Prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<div class="app">
+  <aside>
+    <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-mark">EMS</div>
+      <div class="brand-copy">
+        <strong>Event Planner</strong>
+        <span>Resource planning workspace</span>
+      </div>
+    </div>
+    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <nav>
+      <button class="nav-button active" title="Event Planning" aria-label="Event Planning"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nav-label">Event Planning</span></button>
+      <button class="nav-button" title="Event Calendar" aria-label="Event Calendar"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></span><span class="nav-label">Event Calendar</span></button>
+      <button class="nav-button" title="Resource Summary" aria-label="Resource Summary"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 10h12"/></svg></span><span class="nav-label">Resource Summary</span></button>
+      <button class="nav-button" title="Issues to Review" aria-label="Issues to Review"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span><span class="nav-label">Issues to Review</span></button>
+      <button class="nav-button" title="Upload New EMS File" aria-label="Upload New EMS File"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span><span class="nav-label">Upload New EMS File</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <strong>EMS Planning Workspace</strong><br />
+        Upload an EMS Setup Worksheet to review upcoming events,
+        equipment requests, planning notes, and data quality issues.
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>Event Planning Overview</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="themeButton" title="Toggle night mode">☾</button>
+        <button class="secondary-button" id="exportButton">Export Excel</button>
+        <button class="primary-button" id="uploadButton">Upload EMS File</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="intro">
+        <div>
+          <span class="badge">● Sample upload · November 2026</span>
+        </div>
+      </div>
+
+      <section class="metrics">
+        <div class="metric" role="button" tabindex="0" data-summary="total" aria-label="Open Total Events details">
+          <div class="metric-label">Total events</div>
+          <div class="metric-value" id="totalEvents">8</div>
+          <div class="metric-note">From the current EMS upload</div>
+        </div>
+        <div class="metric" role="button" tabindex="0" data-summary="discussion" aria-label="Open Needs Discussion details">
+          <div class="metric-label">Needs Discussion</div>
+          <div class="metric-value" id="discussionCount">3</div>
+          <div class="metric-note">Events requiring attention</div>
+        </div>
+        <div class="metric" role="button" tabindex="0" data-summary="resources" aria-label="Open Resources Requested details">
+          <div class="metric-label">Resources requested</div>
+          <div class="metric-value" id="resourcesCount">0</div>
+          <div class="metric-note">Across all listed events</div>
+        </div>
+        <div class="metric" role="button" tabindex="0" data-summary="issues" aria-label="Open Data Issues details">
+          <div class="metric-label">Issues</div>
+          <div class="metric-value" id="issuesCount">0</div>
+          <div class="metric-note">Technical details available</div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="toolbar">
+          <div class="search">
+            <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
+            <input id="searchInput" type="search" placeholder="Search events, IDs, resources, or dates" />
+          </div>
+
+          <div class="toolbar-filter-row">
+          <div class="multi-filter" id="statusFilter">
+            <button type="button" class="filter-trigger" aria-expanded="false" aria-controls="statusOptions">Status</button>
+            <div class="filter-menu" id="statusOptions" hidden>
+              <div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div>
+              <div class="filter-options"></div>
+            </div>
+          </div>
+          <div class="multi-filter" id="locationFilter">
+            <button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="locationOptions">Location</button>
+            <div class="filter-menu" id="locationOptions" hidden>
+              <div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div>
+              <div class="filter-options"></div>
+            </div>
+          </div>
+          <button type="button" class="secondary-button" id="clearPlanningFilters">Clear Filters</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Location</th>
+                <th>Reservation Start</th>
+                <th>Event Start</th>
+                <th>Event End</th>
+                <th>Reservation End</th>
+                <th>Resources requested</th>
+                <th>Planning status</th>
+                <th>Planning notes / recommendations</th>
+              </tr>
+            </thead>
+            <tbody id="eventTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="content" id="calendarPage" aria-label="Event Calendar page">
+      <section class="workspace calendar-workspace">
+        <div class="calendar-top"><div class="calendar-heading"><div class="calendar-heading-nav"><button type="button" class="secondary-button" id="calendarPrev" aria-label="Previous period"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="calendarRange" aria-live="polite"></h2><button type="button" class="secondary-button" id="calendarNext" aria-label="Next period"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+          <div class="calendar-nav"><div class="calendar-views" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="day">Day</button><button type="button" data-calendar-view="week">Week</button><button type="button" data-calendar-view="month">Month</button></div></div></div>
+        <div class="toolbar"><div class="search"><span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span><input id="calendarSearch" type="search" placeholder="Search events, IDs, locations, or dates" aria-label="Search calendar events" /></div>
+          <div class="toolbar-filter-row"><div class="multi-filter" id="calendarStatusFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false">Status</button><div class="filter-menu" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div>
+          <div class="multi-filter" id="calendarLocationFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false">Location</button><div class="filter-menu" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div>
+          <button type="button" class="secondary-button" id="calendarClear">Clear Filters</button></div></div>
+        <div id="calendarGrid" class="calendar-grid-area" aria-live="polite"></div>
+        <div id="calendarUnscheduled" class="calendar-unscheduled"></div>
+      </section>
+    </section>
+
+    <section class="content" id="resourcePage" aria-label="Resource Summary page">
+      <section class="workspace">
+        <div class="toolbar">
+          <div class="search"><span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span><input id="resourcePageSearch" type="search" placeholder="Search resources or event information" aria-label="Search resources" /></div>
+          <div class="toolbar-filter-row"><div class="multi-filter resource-location-filter" id="resourcePageTypeFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="resourcePageTypeOptions">Resources</button><div class="filter-menu" id="resourcePageTypeOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div><div class="multi-filter resource-location-filter" id="resourcePageLocationFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="resourcePageLocationOptions">Location</button><div class="filter-menu" id="resourcePageLocationOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div><button type="button" class="secondary-button" id="clearResourcePageFilters">Clear Filters</button></div>
+        </div>
+        <div class="resource-count" id="resourcePageCount" aria-live="polite"></div>
+        <div class="table-wrap"><table><thead><tr><th><button type="button" class="resource-sort" data-resource-page-sort="name">Resource</button></th><th><button type="button" class="resource-sort" data-resource-page-sort="quantity">Total quantity requested</button></th><th><button type="button" class="resource-sort" data-resource-page-sort="events">Events requesting</button></th><th>Details</th></tr></thead><tbody id="resourcePageRows"></tbody></table></div>
+      </section>
+    </section>
+
+    <section class="content" id="issuesPage" aria-label="Issues to Review page">
+      <div class="issue-metrics" aria-label="Issue review summary">
+        <div class="issue-metric" role="button" tabindex="0" data-issue-summary="all" aria-label="View all issues"><span>Total Issues</span><strong id="issueTotal">0</strong></div>
+        <div class="issue-metric" role="button" tabindex="0" data-issue-summary="Not Reviewed" aria-label="View not reviewed issues"><span>Not Reviewed</span><strong id="issueNotReviewed">0</strong></div>
+        <div class="issue-metric" role="button" tabindex="0" data-issue-summary="In Progress" aria-label="View in progress issues"><span>In Progress</span><strong id="issueInProgress">0</strong></div>
+        <div class="issue-metric" role="button" tabindex="0" data-issue-summary="Resolved" aria-label="View resolved issues"><span>Resolved</span><strong id="issueResolved">0</strong></div>
+      </div>
+      <section class="workspace">
+        <div class="toolbar">
+          <div class="search"><span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span><input id="issuePageSearch" type="search" placeholder="Search issues, events, locations, or IDs" aria-label="Search issues" /></div>
+          <div class="toolbar-filter-row issue-filter-row">
+            <div class="multi-filter" id="issueTypeFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="issueTypeOptions">Issue Type</button><div class="filter-menu" id="issueTypeOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div>
+            <div class="multi-filter" id="issueReviewFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="issueReviewOptions">Review Status</button><div class="filter-menu" id="issueReviewOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div>
+            <button type="button" class="secondary-button" id="clearIssuePageFilters">Clear Filters</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Event Name</th><th>Issue Type</th><th>Issue Description</th><th>Event Location</th><th>Review Status</th><th>Details</th></tr></thead><tbody id="issuePageRows"></tbody></table></div>
+        <div class="issue-page-count" id="issuePageCount" aria-live="polite"></div>
+      </section>
+    </section>
+    <section id="summaryView" aria-label="Dashboard summary details">
+      <div class="summary-shell">
+        <div class="summary-heading"><div class="summary-heading-copy"><div class="summary-title-row"><h2 id="summaryTitle">Summary</h2><button type="button" class="icon-button summary-back" id="summaryBack" aria-label="Close summary details" title="Close">×</button></div></div></div>
+        <div class="summary-controls"><div class="summary-search-row"><span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span><input id="summarySearch" type="search" aria-label="Search summary details" placeholder="Search details" /></div><div class="summary-filter-row"><div class="multi-filter summary-multi-filter" id="summaryFilter"><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="summaryFilterOptions">Filter</button><div class="filter-menu" id="summaryFilterOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div><div class="multi-filter summary-event-filter" id="summaryEventFilter" hidden><button type="button" class="filter-trigger is-placeholder" aria-expanded="false" aria-controls="summaryEventFilterOptions">Events</button><div class="filter-menu" id="summaryEventFilterOptions" hidden><div class="filter-actions"><button type="button" data-action="all">Select all</button><button type="button" data-action="clear">Clear</button></div><div class="filter-options"></div></div></div><select id="summarySort" aria-label="Sort summary details"></select><button type="button" class="secondary-button" id="summaryClearFilters">Clear Filters</button></div></div>
+        <div class="summary-scroll" tabindex="0" aria-label="Scrollable summary table"><table class="summary-table"><thead id="summaryHead"></thead><tbody id="summaryRows"></tbody></table></div>
+        <div class="summary-foot" id="summaryFoot" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<section id="issueSummaryDrawer" class="summary-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="issueSummaryTitle">
+  <div class="summary-shell">
+    <div class="summary-heading"><div class="summary-heading-copy"><div class="breadcrumb">Issues to Review / Summary</div><div class="summary-title-row"><h2 id="issueSummaryTitle">Issues</h2><button type="button" class="secondary-button summary-back" id="issueSummaryBack">← Back to Issues to Review</button></div><p id="issueSummaryDescription"></p></div></div>
+    <div class="summary-scroll" id="issueSummaryScroll" tabindex="0" aria-label="Issue summary list"><table class="summary-table"><thead id="issueSummaryHead"></thead><tbody id="issueSummaryRows"></tbody></table></div>
+    <div class="summary-foot" id="issueSummaryFoot" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="resourceEventsDrawer" class="summary-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="resourceEventsTitle">
+  <div class="summary-shell">
+    <div class="summary-heading"><div class="summary-heading-copy"><div class="summary-title-row"><h2 id="resourceEventsTitle">Resource</h2><button type="button" class="icon-button" id="resourceEventsBack" aria-label="Close resource events" title="Close">×</button></div><p>Events requesting this resource.</p></div></div>
+    <div class="summary-scroll" id="resourceEventsScroll" tabindex="0" aria-label="Events requesting the selected resource"><table class="summary-table"><thead><tr><th>Event Name</th><th>Quantity Requested</th><th>Event Location</th><th>Details</th></tr></thead><tbody id="resourceEventsRows"></tbody></table></div>
+    <div class="summary-foot" id="resourceEventsFoot" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay"></div>
+
+<section class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <div>
+      <h2 id="detailTitle">Event</h2>
+    </div>
+    <button class="icon-button" id="closeDetail">×</button>
+  </div>
+
+  <div class="detail-body">
+    <section class="detail-section">
+      <h3>Event information</h3>
+      <div class="detail-grid">
+        <div class="detail-item"><label>Location</label><strong id="detailLocation"></strong></div>
+        <div class="detail-item"><label>Contact / group</label><strong id="detailContact"></strong></div>
+        <div class="detail-item"><label>Reservation Start</label><strong id="detailReservationStart"></strong></div>
+        <div class="detail-item"><label>Reservation End</label><strong id="detailReservationEnd"></strong></div>
+        <div class="detail-item"><label>Event Start</label><strong id="detailEventStart"></strong></div>
+        <div class="detail-item"><label>Event End</label><strong id="detailEventEnd"></strong></div>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h3>Requested resources</h3>
+      <div id="resourceDetails"></div>
+    </section>
+
+    <section class="detail-section" id="detailEventIssuesSection" aria-live="polite">
+      <h3>Event Issues</h3>
+      <div id="detailEventIssues" class="detail-issues-list"></div>
+      <div id="detailIssueReviewStatuses" aria-label="Review Status" class="detail-review-statuses"></div>
+    </section>
+
+    <section class="detail-section">
+      <h3>Planning workspace</h3>
+      <label class="form-label" for="detailStatus">Planning status</label>
+      <select id="detailStatus">
+        <option>Not reviewed</option>
+        <option>Needs discussion</option>
+        <option>Ready to plan</option>
+        <option>Confirmed</option>
+      </select>
+
+      <label class="form-label" for="detailNotes">Planning notes and recommendations</label>
+      <textarea id="detailNotes" placeholder="Add questions, setup concerns, or ideas for this event..."></textarea>
+
+      <div class="save-row">
+        <button class="secondary-button" id="cancelDetail">Cancel</button>
+        <button class="primary-button" id="saveDetail">Save changes</button>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h3>Technical details</h3>
+      <div class="technical" id="technicalDetails"></div>
+    </section>
+  </div>
+</section>
+
+id="toast">Changes saved</div>
+
+
+Directly above that line, add this new section:
+<!-- Standalone Issue Details Panel -->
+<section class="detail-panel" id="standaloneIssuePanel">
+
+  <div class="detail-header">
+    <div>
+      <h2>Issue Details</h2>
+    </div>
+    <button class="icon-button" id="closeStandaloneIssue"
+      aria-label="Close issue details">×</button>
+  </div>
+
+  <div class="detail-body">
+
+    <section class="detail-section">
+      <h3>Issue information</h3>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Issue Type</label>
+          <strong id="standaloneIssueType"></strong>
+        </div>
+
+        <div class="detail-item">
+          <label>Severity</label>
+          <strong id="standaloneIssueSeverity"></strong>
+        </div>
+      </div>
+
+      <h3>Description</h3>
+      <p id="standaloneIssueDescription"></p>
+
+      <h3>Suggested review action</h3>
+      <p id="standaloneIssueAction"></p>
+    </section>
+
+    <section class="detail-section">
+      <h3>Review workspace</h3>
+
+      <label class="form-label" for="standaloneIssueStatus">
+        Review status
+      </label>
+
+      <select id="standaloneIssueStatus">
+        <option>Not Reviewed</option>
+        <option>In Progress</option>
+        <option>Resolved</option>
+      </select>
+
+      <div class="save-row">
+        <button class="secondary-button"
+          id="cancelStandaloneIssue">Cancel</button>
+
+        <button class="primary-button"
+          id="saveStandaloneIssue">Save changes</button>
+      </div>
+    </section>
+
+    <section class="detail-section">
+      <h3>Technical details</h3>
+      <div class="technical" id="standaloneIssueTechnical"></div>
+    </section>
+
+  </div>
+</section>
+
+<div class="toast" id="toast">Changes saved</div>
+<script src="script.js"></script>
+</body>
+</html>
